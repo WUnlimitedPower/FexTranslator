@@ -38,7 +38,7 @@ without rewriting its routing/store/daemon.
 
 1. **No cloud AI in the application.** The only network feature is optional
    Telegram project reporting through PBridge, and it is forced through
-   `socks5h://127.0.0.1:20170`.
+   `socks5h://127.0.0.1:10808`.
 2. **No QtWebEngine** in the GUI. Use Qt Widgets and lightweight custom painting.
 3. **One engine copy at a time.** Engine calls are serialized; the LocalTranslate
    CLI process exits after each batch, releasing its model memory.
@@ -317,7 +317,7 @@ Lead will integrate the document dialog if Agent 4's scope is already full.
 
 - PBridge source: `tgbridge/` (compat symlink `PBridge/`). Existing owner/group
   defaults preserved: owner `0`, group `0`.
-- Proxy: **SOCKS5 only**, `socks5h://127.0.0.1:20170`, applied in
+- Proxy: **SOCKS5 only**, `socks5h://127.0.0.1:10808`, applied in
   `TelegramClient.__init__` via `tgbridge.proxy.configure_socks_proxy`. PySocks
   monkey-patches sockets for that process; no direct fallback. HTTP proxies are
   refused. `TG_BRIDGE_PROXY` and `data/bridge/config.json` can set the SOCKS URI;
@@ -333,12 +333,17 @@ Lead will integrate the document dialog if Agent 4's scope is already full.
     (never monkey-patch sockets in the GUI process).
   - Offline: queue in `~/.local/share/fex-translator/telegram_outbox.db`; retry.
   - Never send translation text, books, glossary contents, credentials.
-- Live automatic command reporting: DSH bash wrapper at `~/.local/bin/bash`
-  (installed from `scripts/fex_bash_wrapper.sh`) enqueues every command
-  start/finish with agent/session/exit code/duration; `scripts/fex_report_daemon.py`
-  delivers through PBridge + SOCKS5. Reporter commands are skipped to avoid loops.
-  Workspace file changes are coalesced and reported; explicit milestones via
-  `scripts/fex_notify.py`.
+- Automatic command/file reporting is **retired**. `~/.local/bin/bash` is a
+  plain symlink to `/usr/bin/bash`; `scripts/fex_bash_wrapper.sh` is only a
+  pass-through tombstone. No shell command, test run, file edit or workspace
+  change is ever sent to Telegram.
+- Agents write their own first-person progress reports and send them explicitly
+  with `scripts/report_to_owner.py --agent "<Agent Name>" "..."` (or via stdin).
+  `scripts/reporting_common.py` is the durable queue + redaction layer, and
+  `scripts/fex_report_daemon.py` is transport only (delivers `event='report'`
+  rows through PBridge + SOCKS5, rate-limited, with retries/offline queueing).
+  Legacy `command_*` rows are ignored and can be removed with
+  `reporting_common.py purge-legacy`. See `docs/REPORTING.md` and `AGENTS.md`.
 - `docs/SECURITY.md` (Agent 6) covers threat model, token handling, redaction,
   proxy guarantees, revocation.
 
@@ -360,7 +365,7 @@ Measured values go in `docs/PERFORMANCE.md`; never invent benchmarks.
 ## 13. Development workflow
 
 - File ownership is disjoint by directory; coordinate via the Lead.
-- Agents: run `.venv/bin/python -m pytest` for your tests; report milestones with
-  `scripts/fex_notify.py`.
+- Agents: run `.venv/bin/python -m pytest` for your tests; report meaningful
+  milestones only with `scripts/report_to_owner.py --agent "<role>"`.
 - Lead reviews diffs, runs integration tests, benchmarks, and builds.
 - No agent may print, log, commit, or send the Telegram token or user content.

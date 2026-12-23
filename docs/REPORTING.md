@@ -6,7 +6,7 @@ send them explicitly. Nothing in the application observes terminal commands,
 tool calls or workspace changes to generate a report.
 
 > Status: active. Replaces the retired automatic command/file reporting.
-> Last verified: 2026-12-23, report #248 delivered as Telegram message 283.
+> Last verified: 2026-12-24, queue report #258 delivered as Telegram message 293 with the current SOCKS5 endpoint (127.0.0.1:10808).
 
 ## 1. What changed
 
@@ -25,7 +25,7 @@ Kept unchanged:
 - Bot configuration and token handling (`~/.config/fex-translator/telegram_token`,
   mode `0600`; never printed).
 - Owner ID `0` and group ID `0`.
-- SOCKS5-only routing (`socks5h://127.0.0.1:20170`) through PySocks; no direct
+- SOCKS5-only routing (`socks5h://127.0.0.1:10808`) through PySocks; no direct
   fallback.
 - PBridge transport (`tgbridge/`, compatibility symlink `PBridge/`) and its
   Telegram API client.
