@@ -1,0 +1,47 @@
+# Python / virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local user data and secrets (NEVER commit)
+data/
+secrets/
+*.token
+telegram_token
+.env
+.env.*
+*.pem
+*.key
+
+# Model weights are never stored in Git
+models/*
+!models/.gitkeep
+
+# Build outputs
+dist/
+build/
+*.AppImage
+*.AppDir/
+*.spec
+*.deb
+*.rpm
+*.tar.gz
+*.zip
+
+# Logs / temp
+*.log
+tmp/
+tests/.tmp/
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
