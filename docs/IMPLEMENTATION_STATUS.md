@@ -60,8 +60,13 @@ engine; Fex does not modify it.
   (0600), never printed. Current reporter daemon is transport-only and running.
 - Automatic command/file reporting is retired. `~/.local/bin/bash` → `/usr/bin/bash`.
   Agents/Lead explicitly send human-authored reports via `scripts/report_to_owner.py`.
-- Final delivery report will be sent through the same path; then the temporary
-  bot token should be revoked in BotFather (see `docs/SECURITY.md`).
+- Final delivery report was queued as #264. At that moment the local SOCKS5
+  proxy on `127.0.0.1:10808` had gone down, so the transport queued it for
+  automatic retry (no direct fallback, by design). Earlier owner reports
+  (#258/#261) were delivered as Telegram messages 293/296 through SOCKS5.
+  When the proxy returns, #264 is delivered automatically. The temporary bot
+  token should still be revoked in BotFather after delivery (see
+  `docs/SECURITY.md`).
 
 ## Remaining limitations
 
