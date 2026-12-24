@@ -1,0 +1,1423 @@
+{
+  "schema": "fex-engine-benchmark/1",
+  "generated_at": "2026-12-24T00:48:26Z",
+  "duration_seconds": 82.2,
+  "environment": {
+    "timestamp_utc": "2026-12-24T00:47:03Z",
+    "os": "Linux Mint 22.3",
+    "kernel": "7.0.0-56-generic",
+    "machine": "x86_64",
+    "cpu_model": "Intel(R) Core(TM) i5-6500 CPU @ 3.20GHz",
+    "cpu_count": 4,
+    "memory": {
+      "total_bytes": 7961026560,
+      "available_bytes": 2257227776,
+      "used_bytes": 5703798784
+    },
+    "loadavg_start": [
+      3.8,
+      5.0,
+      5.12
+    ],
+    "python": "3.12.3",
+    "psutil": "7.2.2",
+    "git": {
+      "commit": "984762b",
+      "dirty": true
+    },
+    "flatpak_version": "Flatpak 1.14.6",
+    "taskset_path": "/usr/bin/taskset",
+    "flatpak_path": "/usr/bin/flatpak",
+    "loadavg_end": [
+      5.34,
+      5.19,
+      5.18
+    ],
+    "memory_end": {
+      "available_bytes": 2205364224,
+      "used_bytes": 5755662336
+    }
+  },
+  "engine": {
+    "status": {
+      "name": "localtranslate",
+      "display_name": "LocalTranslate (Firefox models)",
+      "available": true,
+      "ready": false,
+      "model_loaded": false,
+      "model_name": "Firefox Translations en→fa (intgemm alphas)",
+      "model_size_bytes": 21615516,
+      "model_path": "/var/lib/flatpak/app/dev.ters.LocalTranslate/x86_64/stable/ff8ef5874f01677308f41ff804bb83107c1b180ccfe5c46ef56c7816872d7966/files/share/localtranslate/models/firefox",
+      "backend": "flatpak:dev.ters.LocalTranslate — localtranslate CLI",
+      "version": "0.6.0",
+      "error": "",
+      "detail": "LocalTranslate 0.6.0 found; official CLI mode (`flatpak run --command=localtranslate`); model files: 3/3 (21.6 MB) under /var/lib/flatpak/app/dev.ters.LocalTranslate/x86_64/stable/ff8ef5874f01677308f41ff804bb83107c1b180ccfe5c46ef56c7816872d7966/files/share/localtranslate/models/firefox. The model loads inside each short-lived CLI process and exits with it; no model memory stays resident between calls.",
+      "supports_batch": true,
+      "supports_context": false,
+      "kind": "neural_mt",
+      "license": "GPL-3.0-only (LocalTranslate app); MPL-2.0 (Firefox translation models)",
+      "offline": true,
+      "state": "idle"
+    },
+    "name": "localtranslate",
+    "display_name": "LocalTranslate (Firefox models)",
+    "version": "0.6.0",
+    "license": "GPL-3.0-only (LocalTranslate app); MPL-2.0 (Firefox translation models)",
+    "backend": "flatpak:dev.ters.LocalTranslate — localtranslate CLI",
+    "model_name": "Firefox Translations en→fa (intgemm alphas)",
+    "model_path": "/var/lib/flatpak/app/dev.ters.LocalTranslate/x86_64/stable/ff8ef5874f01677308f41ff804bb83107c1b180ccfe5c46ef56c7816872d7966/files/share/localtranslate/models/firefox",
+    "model_size_bytes": 21615516,
+    "model_files": [
+      {
+        "name": "LICENSE",
+        "size_bytes": 16725,
+        "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+      },
+      {
+        "name": "lex.50.50.enfa.s2t.bin",
+        "size_bytes": 3631332,
+        "sha256": "8542e7fb2bfa3a11b89f8392b8adb0dbbf863cd34569488b7c4535a91c3ae6b4"
+      },
+      {
+        "name": "model.enfa.intgemm.alphas.bin",
+        "size_bytes": 17141051,
+        "sha256": "456ad3952bcc59d208c76baba4dcef340ee4239416bd760d6fec27f9a16228f8"
+      },
+      {
+        "name": "registry.json",
+        "size_bytes": 30602,
+        "sha256": "af45bce4c6840fd6ce1b94e7d2a8d79fbe47c08a7f597c361c29a33410f1b6c3"
+      },
+      {
+        "name": "vocab.enfa.spm",
+        "size_bytes": 843133,
+        "sha256": "6435d3d9d766159fe192ab90892540b438ad7adb7ab4ea4049f68d0b4cdea3bd"
+      }
+    ],
+    "model_license": {
+      "path": "/var/lib/flatpak/app/dev.ters.LocalTranslate/x86_64/stable/ff8ef5874f01677308f41ff804bb83107c1b180ccfe5c46ef56c7816872d7966/files/share/localtranslate/models/firefox/LICENSE",
+      "size_bytes": 16725,
+      "first_line": "Mozilla Public License Version 2.0",
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+    },
+    "flatpak_info": {
+      "id": "dev.ters.LocalTranslate",
+      "ref": "app/dev.ters.LocalTranslate/x86_64/stable",
+      "arch": "x86_64",
+      "branch": "stable",
+      "version": "0.6.0",
+      "license": "GPL-3.0-only",
+      "origin": "flathub",
+      "collection": "org.flathub.Stable",
+      "installation": "system",
+      "installed": "2.7 GB",
+      "runtime": "org.kde.Platform/x86_64/6.10",
+      "sdk": "org.kde.Sdk/x86_64/6.10",
+      "commit": "ff8ef5874f01677308f41ff804bb83107c1b180ccfe5c46ef56c7816872d7966",
+      "parent": "486442404251e98efa7e717a8ee8510a2d5644881e4f6d6051f3f9db33a229fd",
+      "subject": "Merge flathub/0.6.0 (4bd8c3fad936)",
+      "date": "2026-06-07 09:34:32 +0000"
+    }
+  },
+  "workload": {
+    "short_text": "Hello, world!",
+    "batch_sizes": [
+      1,
+      10,
+      50
+    ],
+    "segments_total": 50,
+    "characters_total": 2871,
+    "characters_mean": 57.4,
+    "characters_min": 26,
+    "characters_max": 177,
+    "categories": {
+      "dialogue": "segments 1-10",
+      "fantasy_narrative": "segments 11-20",
+      "technical_ui": "segments 21-30",
+      "numbers_dates": "segments 31-35",
+      "placeholders_markup": "segments 36-45",
+      "long_sentences": "segments 46-50"
+    }
+  },
+  "configuration": {
+    "cpu_threads": 2,
+    "threads_sweep": [
+      1,
+      2,
+      4
+    ],
+    "runs_short": 5,
+    "runs_batch": 5,
+    "runs_startup": 3,
+    "runs_probe": 3,
+    "runs_threads": 2,
+    "pipeline_batch_size": 4,
+    "pipeline_batching_measured": true,
+    "sampler_interval_seconds": 0.02,
+    "warmup_policy": "one unrecorded short-text call before short/batch measurements"
+  },
+  "results": {
+    "probe": {
+      "description": "is_available(): flatpak info + flatpak info --show-location + model file stat",
+      "available": true,
+      "summary": {
+        "runs": 3,
+        "wall_ms": {
+          "n": 3,
+          "min": 53.1,
+          "median": 55.4,
+          "mean": 55.6,
+          "max": 58.3,
+          "stdev": 2.606
+        }
+      },
+      "samples": [
+        {
+          "wall_ms": 58.3,
+          "available": true
+        },
+        {
+          "wall_ms": 53.1,
+          "available": true
+        },
+        {
+          "wall_ms": 55.4,
+          "available": true
+        }
+      ]
+    },
+    "cli_startup": {
+      "description": "Fresh `flatpak run --command=localtranslate ... --version` process; includes Flatpak/bubblewrap/Qt startup and registry scan but no translation.",
+      "command": [
+        "/usr/bin/taskset",
+        "-c",
+        "0,1",
+        "/usr/bin/flatpak",
+        "run",
+        "--command=localtranslate",
+        "--env=OMP_NUM_THREADS=2",
+        "--env=OPENBLAS_NUM_THREADS=2",
+        "--env=MKL_NUM_THREADS=2",
+        "dev.ters.LocalTranslate",
+        "--from",
+        "en",
+        "--to",
+        "fa",
+        "--version"
+      ],
+      "used_env_flags": true,
+      "summary": {
+        "runs": 3,
+        "wall_ms": {
+          "n": 3,
+          "min": 1213.6,
+          "median": 1217.8,
+          "mean": 1230.0,
+          "max": 1258.6,
+          "stdev": 24.857
+        },
+        "cpu_seconds": {
+          "n": 3,
+          "min": 0.05,
+          "median": 0.06,
+          "mean": 0.057,
+          "max": 0.06,
+          "stdev": 0.006
+        },
+        "cpu_percent": {
+          "n": 3,
+          "min": 4.0,
+          "median": 4.9,
+          "mean": 4.6,
+          "max": 4.9,
+          "stdev": 0.52
+        },
+        "peak_rss_bytes": {
+          "n": 3,
+          "min": 20545536.0,
+          "median": 20664320.0,
+          "mean": 20717568.0,
+          "max": 20942848.0,
+          "stdev": 203938.026
+        }
+      },
+      "samples": [
+        {
+          "wall_ms": 1217.8,
+          "cpu_seconds": 0.06,
+          "cpu_percent": 4.9,
+          "peak_rss_bytes": 20942848,
+          "returncode": 0,
+          "stdout": "LocalTranslate 0.6.0",
+          "stderr": ""
+        },
+        {
+          "wall_ms": 1258.6,
+          "cpu_seconds": 0.05,
+          "cpu_percent": 4.0,
+          "peak_rss_bytes": 20664320,
+          "returncode": 0,
+          "stdout": "LocalTranslate 0.6.0",
+          "stderr": ""
+        },
+        {
+          "wall_ms": 1213.6,
+          "cpu_seconds": 0.06,
+          "cpu_percent": 4.9,
+          "peak_rss_bytes": 20545536,
+          "returncode": 0,
+          "stdout": "LocalTranslate 0.6.0",
+          "stderr": ""
+        }
+      ]
+    },
+    "short_text_latency": {
+      "description": "One short sentence per CLI call (fresh process + model load each call); median is the headline latency.",
+      "text": "Hello, world!",
+      "warmup_output": "سلام، دنیا!",
+      "summary": {
+        "runs": 5,
+        "wall_ms": {
+          "n": 5,
+          "min": 1701.0,
+          "median": 1752.2,
+          "mean": 1743.08,
+          "max": 1798.0,
+          "stdev": 40.262
+        },
+        "cpu_seconds": {
+          "n": 5,
+          "min": 0.5,
+          "median": 0.53,
+          "mean": 0.528,
+          "max": 0.57,
+          "stdev": 0.029
+        },
+        "cpu_percent": {
+          "n": 5,
+          "min": 28.4,
+          "median": 30.0,
+          "mean": 30.28,
+          "max": 32.5,
+          "stdev": 1.608
+        },
+        "peak_rss_bytes": {
+          "n": 5,
+          "min": 184614912.0,
+          "median": 187265024.0,
+          "mean": 193627750.4,
+          "max": 212623360.0,
+          "stdev": 11773335.019
+        },
+        "tree_peak_rss_bytes": {
+          "n": 5,
+          "min": 188305408.0,
+          "median": 210034688.0,
+          "mean": 205058867.2,
+          "max": 214470656.0,
+          "stdev": 10559662.134
+        }
+      },
+      "samples": [
+        {
+          "wall_ms": 1701.0,
+          "cpu_seconds": 0.53,
+          "cpu_percent": 31.2,
+          "peak_rss_bytes": 184614912,
+          "tree_peak_rss_bytes": 211202048,
+          "parent_rss_bytes": 26996736,
+          "model_bytes": 21615516,
+          "child_rss_after_bytes": 0,
+          "output": "سلام، دنیا!",
+          "output_chars": 11
+        },
+        {
+          "wall_ms": 1705.9,
+          "cpu_seconds": 0.5,
+          "cpu_percent": 29.3,
+          "peak_rss_bytes": 197533696,
+          "tree_peak_rss_bytes": 210034688,
+          "parent_rss_bytes": 26996736,
+          "model_bytes": 21615516,
+          "child_rss_after_bytes": 0,
+          "output": "سلام، دنیا!",
+          "output_chars": 11
+        },
+        {
+          "wall_ms": 1758.3,
+          "cpu_seconds": 0.5,
+          "cpu_percent": 28.4,
+          "peak_rss_bytes": 187265024,
+          "tree_peak_rss_bytes": 201281536,
+          "parent_rss_bytes": 26996736,
+          "model_bytes": 21615516,
+          "child_rss_after_bytes": 0,
+          "output": "سلام، دنیا!",
+          "output_chars": 11
+        },
+        {
+          "wall_ms": 1798.0,
+          "cpu_seconds": 0.54,
+          "cpu_percent": 30.0,
+          "peak_rss_bytes": 212623360,
+          "tree_peak_rss_bytes": 214470656,
+          "parent_rss_bytes": 26996736,
+          "model_bytes": 21615516,
+          "child_rss_after_bytes": 0,
+          "output": "سلام، دنیا!",
+          "output_chars": 11
+        },
+        {
+          "wall_ms": 1752.2,
+          "cpu_seconds": 0.57,
+          "cpu_percent": 32.5,
+          "peak_rss_bytes": 186101760,
+          "tree_peak_rss_bytes": 188305408,
+          "parent_rss_bytes": 26996736,
+          "model_bytes": 21615516,
+          "child_rss_after_bytes": 0,
+          "output": "سلام، دنیا!",
+          "output_chars": 11
+        }
+      ]
+    },
+    "batch_throughput": {
+      "1": {
+        "segments": 1,
+        "characters": 42,
+        "summary": {
+          "runs": 5,
+          "wall_ms": {
+            "n": 5,
+            "min": 1573.3,
+            "median": 1645.7,
+            "mean": 1655.0,
+            "max": 1768.0,
+            "stdev": 70.351
+          },
+          "per_segment_ms": {
+            "n": 5,
+            "min": 1573.3,
+            "median": 1645.7,
+            "mean": 1655.0,
+            "max": 1768.0,
+            "stdev": 70.351
+          },
+          "segments_per_second": {
+            "n": 5,
+            "min": 0.57,
+            "median": 0.61,
+            "mean": 0.608,
+            "max": 0.64,
+            "stdev": 0.025
+          },
+          "chars_per_second": {
+            "n": 5,
+            "min": 23.8,
+            "median": 25.5,
+            "mean": 25.42,
+            "max": 26.7,
+            "stdev": 1.038
+          },
+          "cpu_seconds": {
+            "n": 5,
+            "min": 0.48,
+            "median": 0.5,
+            "mean": 0.502,
+            "max": 0.53,
+            "stdev": 0.018
+          },
+          "cpu_percent": {
+            "n": 5,
+            "min": 27.1,
+            "median": 30.5,
+            "mean": 30.38,
+            "max": 32.2,
+            "stdev": 2.007
+          },
+          "peak_rss_bytes": {
+            "n": 5,
+            "min": 159379456.0,
+            "median": 198885376.0,
+            "mean": 196613734.4,
+            "max": 215617536.0,
+            "stdev": 22503874.041
+          },
+          "tree_peak_rss_bytes": {
+            "n": 5,
+            "min": 175435776.0,
+            "median": 216154112.0,
+            "mean": 208499507.2,
+            "max": 219279360.0,
+            "stdev": 18543702.917
+          }
+        },
+        "samples": [
+          {
+            "wall_ms": 1647.5,
+            "cpu_seconds": 0.5,
+            "cpu_percent": 30.3,
+            "peak_rss_bytes": 215617536,
+            "tree_peak_rss_bytes": 216293376,
+            "parent_rss_bytes": 26996736,
+            "model_bytes": 21615516,
+            "child_rss_after_bytes": 0,
+            "segments": 1,
+            "characters": 42,
+            "returned_count": 1,
+            "length_ok": true,
+            "non_empty_outputs": 1,
+            "per_segment_ms": 1647.5,
+            "segments_per_second": 0.61,
+            "chars_per_second": 25.5
+          },
+          {
+            "wall_ms": 1645.7,
+            "cpu_seconds": 0.53,
+            "cpu_percent": 32.2,
+            "peak_rss_bytes": 213127168,
+            "tree_peak_rss_bytes": 219279360,
+            "parent_rss_bytes": 27009024,
+            "model_bytes": 21615516,
+            "child_rss_after_bytes": 0,
+            "segments": 1,
+            "characters": 42,
+            "returned_count": 1,
+            "length_ok": true,
+            "non_empty_outputs": 1,
+            "per_segment_ms": 1645.7,
+            "segments_per_second": 0.61,
+            "chars_per_second": 25.5
+          },
+          {
+            "wall_ms": 1768.0,
+            "cpu_seconds": 0.48,
+            "cpu_percent": 27.1,
+            "peak_rss_bytes": 159379456,
+            "tree_peak_rss_bytes": 175435776,
+            "parent_rss_bytes": 27009024,
+            "model_bytes": 21615516,
+            "child_rss_after_bytes": 0,
+            "segments": 1,
+            "characters": 42,
+            "returned_count": 1,
+            "length_ok": true,
+            "non_empty_outputs": 1,
+            "per_segment_ms": 1768.0,
+            "segments_per_second": 0.57,
+            "chars_per_second": 23.8
+          },
+          {
+            "wall_ms": 1640.5,
+            "cpu_seconds": 0.5,
+            "cpu_percent": 30.5,
+            "peak_rss_bytes": 198885376,
+            "tree_peak_rss_bytes": 215334912,
+            "parent_rss_bytes": 27009024,
+            "model_bytes": 21615516,
+            "child_rss_after_bytes": 0,
+            "segments": 1,
+            "characters": 42,
+            "returned_count": 1,
+            "length_ok": true,
+            "non_empty_outputs": 1,
+            "per_segment_ms": 1640.5,
+            "segments_per_second": 0.61,
+            "chars_per_second": 25.6
+          },
+          {
+            "wall_ms": 1573.3,
+            "cpu_seconds": 0.5,
+            "cpu_percent": 31.8,
+            "peak_rss_bytes": 196059136,
+            "tree_peak_rss_bytes": 216154112,
+            "parent_rss_bytes": 27009024,
+            "model_bytes": 21615516,
+            "child_rss_after_bytes": 0,
+            "segments": 1,
+            "characters": 42,
+            "returned_count": 1,
+            "length_ok": true,
+            "non_empty_outputs": 1,
+            "per_segment_ms": 1573.3,
+            "segments_per_second": 0.64,
+            "chars_per_second": 26.7
+          }
+        ]
+      },
+      "10": {
+        "segments": 10,
+        "characters": 450,
+        "summary": {
+          "runs": 5,
+          "wall_ms": {
+            "n": 5,
+            "min": 1690.1,
+            "median": 1725.9,
+            "mean": 1745.82,
+            "max": 1811.4,
+            "stdev": 55.75
+          },
+          "per_segment_ms": {
+            "n": 5,
+            "min": 169.0,
+            "median": 172.6,
+            "mean": 174.58,
+            "max": 181.1,
+            "stdev": 5.572
+          },
+          "segments_per_second": {
+            "n": 5,
+            "min": 5.52,
+            "median": 5.79,
+            "mean": 5.732,
+            "max": 5.92,
+            "stdev": 0.182
+          },
+          "chars_per_second": {
+            "n": 5,
+            "min": 248.4,
+            "median": 260.7,
+            "mean": 257.96,
+            "max": 266.3,
+            "stdev": 8.179
+          },
+          "cpu_seconds": {
+            "n": 5,
+            "min": 0.53,
+            "median": 0.56,
+            "mean": 0.56,
+            "max": 0.59,
+            "stdev": 0.025
+          },
+          "cpu_percent": {
+            "n": 5,
+            "min": 29.5,
+            "median": 31.7,
+            "mean": 32.12,
+            "max": 34.3,
+            "stdev": 2.098
+          },
+          "peak_rss_bytes": {
+            "n": 5,
+            "min": 192155648.0,
+            "median": 202461184.0,
+            "mean": 201747660.8,
+            "max": 216170496.0,
+            "stdev": 9322966.776
+          },
+          "tree_peak_rss_bytes": {
+            "n": 5,
+            "min": 191619072.0,
+            "median": 207097856.0,
+            "mean": 204897484.8,
+            "max": 213200896.0,
+            "stdev": 8592634.547
+          }
+        },
+        "samples": [
+          {
+            "wall_ms": 1703.0,
+            "cpu_seconds": 0.54,
+            "cpu_percent": 31.7,
+            "peak_rss_bytes": 202461184,
+            "tree_peak_rss_bytes": 201736192,
+            "parent_rss_bytes": 26996736,
+            "model_bytes": 21615516,
+            "child_rss_after_bytes": 0,
+            "segments": 10,
+            "characters": 450,
+            "returned_count": 10,
+            "length_ok": true,
+            "non_empty_outputs": 10,
+            "per_segment_ms": 170.3,
+            "segments_per_second": 5.87,
+            "chars_per_second": 264.2
+          },
+          {
+            "wall_ms": 1811.4,
+            "cpu_seconds": 0.56,
+            "cpu_percent": 30.9,
+            "peak_rss_bytes": 216170496,
+            "tree_peak_rss_bytes": 210833408,
+            "parent_rss_bytes": 27009024,
+            "model_bytes": 21615516,
+            "child_rss_after_bytes": 0,
+            "segments": 10,
+            "characters": 450,
+            "returned_count": 10,
+            "length_ok": true,
+            "non_empty_outputs": 10,
+            "per_segment_ms": 181.1,
+            "segments_per_second": 5.52,
+            "chars_per_second": 248.4
+          },
+          {
+            "wall_ms": 1798.7,
+            "cpu_seconds": 0.53,
+            "cpu_percent": 29.5,
+            "peak_rss_bytes": 202960896,
+            "tree_peak_rss_bytes": 207097856,
+            "parent_rss_bytes": 27009024,
+            "model_bytes": 21615516,
+            "child_rss_after_bytes": 0,
+            "segments": 10,
+            "characters": 450,
+            "returned_count": 10,
+            "length_ok": true,
+            "non_empty_outputs": 10,
+            "per_segment_ms": 179.9,
+            "segments_per_second": 5.56,
+            "chars_per_second": 250.2
+          },
+          {
+            "wall_ms": 1690.1,
+            "cpu_seconds": 0.58,
+            "cpu_percent": 34.3,
+            "peak_rss_bytes": 194990080,
+            "tree_peak_rss_bytes": 191619072,
+            "parent_rss_bytes": 27009024,
+            "model_bytes": 21615516,
+            "child_rss_after_bytes": 0,
+            "segments": 10,
+            "characters": 450,
+            "returned_count": 10,
+            "length_ok": true,
+            "non_empty_outputs": 10,
+            "per_segment_ms": 169.0,
+            "segments_per_second": 5.92,
+            "chars_per_second": 266.3
+          },
+          {
+            "wall_ms": 1725.9,
+            "cpu_seconds": 0.59,
+            "cpu_percent": 34.2,
+            "peak_rss_bytes": 192155648,
+            "tree_peak_rss_bytes": 213200896,
+            "parent_rss_bytes": 27009024,
+            "model_bytes": 21615516,
+            "child_rss_after_bytes": 0,
+            "segments": 10,
+            "characters": 450,
+            "returned_count": 10,
+            "length_ok": true,
+            "non_empty_outputs": 10,
+            "per_segment_ms": 172.6,
+            "segments_per_second": 5.79,
+            "chars_per_second": 260.7
+          }
+        ]
+      },
+      "50": {
+        "segments": 50,
+        "characters": 2871,
+        "summary": {
+          "runs": 5,
+          "wall_ms": {
+            "n": 5,
+            "min": 2136.4,
+            "median": 2206.4,
+            "mean": 2242.8,
+            "max": 2416.1,
+            "stdev": 110.787
+          },
+          "per_segment_ms": {
+            "n": 5,
+            "min": 42.7,
+            "median": 44.1,
+            "mean": 44.84,
+            "max": 48.3,
+            "stdev": 2.206
+          },
+          "segments_per_second": {
+            "n": 5,
+            "min": 20.69,
+            "median": 22.66,
+            "mean": 22.334,
+            "max": 23.4,
+            "stdev": 1.07
+          },
+          "chars_per_second": {
+            "n": 5,
+            "min": 1188.3,
+            "median": 1301.2,
+            "mean": 1282.54,
+            "max": 1343.9,
+            "stdev": 61.413
+          },
+          "cpu_seconds": {
+            "n": 5,
+            "min": 0.95,
+            "median": 1.0,
+            "mean": 1.008,
+            "max": 1.08,
+            "stdev": 0.048
+          },
+          "cpu_percent": {
+            "n": 5,
+            "min": 43.1,
+            "median": 44.7,
+            "mean": 44.98,
+            "max": 47.7,
+            "stdev": 1.788
+          },
+          "peak_rss_bytes": {
+            "n": 5,
+            "min": 199958528.0,
+            "median": 199987200.0,
+            "mean": 201833676.8,
+            "max": 209211392.0,
+            "stdev": 4124386.653
+          },
+          "tree_peak_rss_bytes": {
+            "n": 5,
+            "min": 199958528.0,
+            "median": 200040448.0,
+            "mean": 203759616.0,
+            "max": 218308608.0,
+            "stdev": 8136427.956
+          }
+        },
+        "samples": [
+          {
+            "wall_ms": 2136.4,
+            "cpu_seconds": 1.02,
+            "cpu_percent": 47.7,
+            "peak_rss_bytes": 200040448,
+            "tree_peak_rss_bytes": 200040448,
+            "parent_rss_bytes": 27009024,
+            "model_bytes": 21615516,
+            "child_rss_after_bytes": 0,
+            "segments": 50,
+            "characters": 2871,
+            "returned_count": 50,
+            "length_ok": true,
+            "non_empty_outputs": 50,
+            "per_segment_ms": 42.7,
+            "segments_per_second": 23.4,
+            "chars_per_second": 1343.9
+          },
+          {
+            "wall_ms": 2416.1,
+            "cpu_seconds": 1.08,
+            "cpu_percent": 44.7,
+            "peak_rss_bytes": 199958528,
+            "tree_peak_rss_bytes": 199958528,
+            "parent_rss_bytes": 27009024,
+            "model_bytes": 21615516,
+            "child_rss_after_bytes": 0,
+            "segments": 50,
+            "characters": 2871,
+            "returned_count": 50,
+            "length_ok": true,
+            "non_empty_outputs": 50,
+            "per_segment_ms": 48.3,
+            "segments_per_second": 20.69,
+            "chars_per_second": 1188.3
+          },
+          {
+            "wall_ms": 2206.4,
+            "cpu_seconds": 0.95,
+            "cpu_percent": 43.1,
+            "peak_rss_bytes": 199970816,
+            "tree_peak_rss_bytes": 200519680,
+            "parent_rss_bytes": 27009024,
+            "model_bytes": 21615516,
+            "child_rss_after_bytes": 0,
+            "segments": 50,
+            "characters": 2871,
+            "returned_count": 50,
+            "length_ok": true,
+            "non_empty_outputs": 50,
+            "per_segment_ms": 44.1,
+            "segments_per_second": 22.66,
+            "chars_per_second": 1301.2
+          },
+          {
+            "wall_ms": 2282.1,
+            "cpu_seconds": 1.0,
+            "cpu_percent": 43.8,
+            "peak_rss_bytes": 199987200,
+            "tree_peak_rss_bytes": 218308608,
+            "parent_rss_bytes": 27009024,
+            "model_bytes": 21615516,
+            "child_rss_after_bytes": 0,
+            "segments": 50,
+            "characters": 2871,
+            "returned_count": 50,
+            "length_ok": true,
+            "non_empty_outputs": 50,
+            "per_segment_ms": 45.6,
+            "segments_per_second": 21.91,
+            "chars_per_second": 1258.1
+          },
+          {
+            "wall_ms": 2173.0,
+            "cpu_seconds": 0.99,
+            "cpu_percent": 45.6,
+            "peak_rss_bytes": 209211392,
+            "tree_peak_rss_bytes": 199970816,
+            "parent_rss_bytes": 27009024,
+            "model_bytes": 21615516,
+            "child_rss_after_bytes": 0,
+            "segments": 50,
+            "characters": 2871,
+            "returned_count": 50,
+            "length_ok": true,
+            "non_empty_outputs": 50,
+            "per_segment_ms": 43.5,
+            "segments_per_second": 23.01,
+            "chars_per_second": 1321.2
+          }
+        ]
+      }
+    },
+    "thread_sweep": [
+      {
+        "cpu_threads": 1,
+        "segments": 10,
+        "summary": {
+          "runs": 2,
+          "wall_ms": {
+            "n": 2,
+            "min": 1621.0,
+            "median": 1646.05,
+            "mean": 1646.05,
+            "max": 1671.1,
+            "stdev": 35.426
+          },
+          "per_segment_ms": {
+            "n": 2,
+            "min": 162.1,
+            "median": 164.6,
+            "mean": 164.6,
+            "max": 167.1,
+            "stdev": 3.536
+          },
+          "cpu_seconds": {
+            "n": 2,
+            "min": 0.55,
+            "median": 0.575,
+            "mean": 0.575,
+            "max": 0.6,
+            "stdev": 0.035
+          },
+          "cpu_percent": {
+            "n": 2,
+            "min": 32.9,
+            "median": 34.95,
+            "mean": 34.95,
+            "max": 37.0,
+            "stdev": 2.899
+          },
+          "peak_rss_bytes": {
+            "n": 2,
+            "min": 180903936.0,
+            "median": 196593664.0,
+            "mean": 196593664.0,
+            "max": 212283392.0,
+            "stdev": 22188626.128
+          },
+          "tree_peak_rss_bytes": {
+            "n": 2,
+            "min": 210026496.0,
+            "median": 210675712.0,
+            "mean": 210675712.0,
+            "max": 211324928.0,
+            "stdev": 918130.072
+          }
+        },
+        "samples": [
+          {
+            "wall_ms": 1621.0,
+            "cpu_seconds": 0.6,
+            "cpu_percent": 37.0,
+            "peak_rss_bytes": 180903936,
+            "tree_peak_rss_bytes": 210026496,
+            "parent_rss_bytes": 27017216,
+            "model_bytes": 21615516,
+            "child_rss_after_bytes": 0,
+            "threads": 1,
+            "segments": 10,
+            "returned_count": 10,
+            "per_segment_ms": 162.1
+          },
+          {
+            "wall_ms": 1671.1,
+            "cpu_seconds": 0.55,
+            "cpu_percent": 32.9,
+            "peak_rss_bytes": 212283392,
+            "tree_peak_rss_bytes": 211324928,
+            "parent_rss_bytes": 27017216,
+            "model_bytes": 21615516,
+            "child_rss_after_bytes": 0,
+            "threads": 1,
+            "segments": 10,
+            "returned_count": 10,
+            "per_segment_ms": 167.1
+          }
+        ]
+      },
+      {
+        "cpu_threads": 2,
+        "segments": 10,
+        "summary": {
+          "runs": 2,
+          "wall_ms": {
+            "n": 2,
+            "min": 1665.4,
+            "median": 1677.2,
+            "mean": 1677.2,
+            "max": 1689.0,
+            "stdev": 16.688
+          },
+          "per_segment_ms": {
+            "n": 2,
+            "min": 166.5,
+            "median": 167.7,
+            "mean": 167.7,
+            "max": 168.9,
+            "stdev": 1.697
+          },
+          "cpu_seconds": {
+            "n": 2,
+            "min": 0.55,
+            "median": 0.55,
+            "mean": 0.55,
+            "max": 0.55,
+            "stdev": 0.0
+          },
+          "cpu_percent": {
+            "n": 2,
+            "min": 32.6,
+            "median": 32.8,
+            "mean": 32.8,
+            "max": 33.0,
+            "stdev": 0.283
+          },
+          "peak_rss_bytes": {
+            "n": 2,
+            "min": 217153536.0,
+            "median": 217845760.0,
+            "mean": 217845760.0,
+            "max": 218537984.0,
+            "stdev": 978952.569
+          },
+          "tree_peak_rss_bytes": {
+            "n": 2,
+            "min": 203841536.0,
+            "median": 211601408.0,
+            "mean": 211601408.0,
+            "max": 219361280.0,
+            "stdev": 10974116.225
+          }
+        },
+        "samples": [
+          {
+            "wall_ms": 1665.4,
+            "cpu_seconds": 0.55,
+            "cpu_percent": 33.0,
+            "peak_rss_bytes": 217153536,
+            "tree_peak_rss_bytes": 203841536,
+            "parent_rss_bytes": 27017216,
+            "model_bytes": 21615516,
+            "child_rss_after_bytes": 0,
+            "threads": 2,
+            "segments": 10,
+            "returned_count": 10,
+            "per_segment_ms": 166.5
+          },
+          {
+            "wall_ms": 1689.0,
+            "cpu_seconds": 0.55,
+            "cpu_percent": 32.6,
+            "peak_rss_bytes": 218537984,
+            "tree_peak_rss_bytes": 219361280,
+            "parent_rss_bytes": 27017216,
+            "model_bytes": 21615516,
+            "child_rss_after_bytes": 0,
+            "threads": 2,
+            "segments": 10,
+            "returned_count": 10,
+            "per_segment_ms": 168.9
+          }
+        ]
+      },
+      {
+        "cpu_threads": 4,
+        "segments": 10,
+        "summary": {
+          "runs": 2,
+          "wall_ms": {
+            "n": 2,
+            "min": 1632.0,
+            "median": 1665.7,
+            "mean": 1665.7,
+            "max": 1699.4,
+            "stdev": 47.659
+          },
+          "per_segment_ms": {
+            "n": 2,
+            "min": 163.2,
+            "median": 166.55,
+            "mean": 166.55,
+            "max": 169.9,
+            "stdev": 4.738
+          },
+          "cpu_seconds": {
+            "n": 2,
+            "min": 0.55,
+            "median": 0.575,
+            "mean": 0.575,
+            "max": 0.6,
+            "stdev": 0.035
+          },
+          "cpu_percent": {
+            "n": 2,
+            "min": 33.7,
+            "median": 34.5,
+            "mean": 34.5,
+            "max": 35.3,
+            "stdev": 1.131
+          },
+          "peak_rss_bytes": {
+            "n": 2,
+            "min": 181944320.0,
+            "median": 186361856.0,
+            "mean": 186361856.0,
+            "max": 190779392.0,
+            "stdev": 6247339.323
+          },
+          "tree_peak_rss_bytes": {
+            "n": 2,
+            "min": 203964416.0,
+            "median": 204038144.0,
+            "mean": 204038144.0,
+            "max": 204111872.0,
+            "stdev": 104267.138
+          }
+        },
+        "samples": [
+          {
+            "wall_ms": 1632.0,
+            "cpu_seconds": 0.55,
+            "cpu_percent": 33.7,
+            "peak_rss_bytes": 190779392,
+            "tree_peak_rss_bytes": 204111872,
+            "parent_rss_bytes": 27017216,
+            "model_bytes": 21615516,
+            "child_rss_after_bytes": 0,
+            "threads": 4,
+            "segments": 10,
+            "returned_count": 10,
+            "per_segment_ms": 163.2
+          },
+          {
+            "wall_ms": 1699.4,
+            "cpu_seconds": 0.6,
+            "cpu_percent": 35.3,
+            "peak_rss_bytes": 181944320,
+            "tree_peak_rss_bytes": 203964416,
+            "parent_rss_bytes": 27017216,
+            "model_bytes": 21615516,
+            "child_rss_after_bytes": 0,
+            "threads": 4,
+            "segments": 10,
+            "returned_count": 10,
+            "per_segment_ms": 169.9
+          }
+        ]
+      }
+    ],
+    "pipeline_batching": {
+      "description": "50 segments sent as 13 calls of 4 segments (the current pipeline default batch_size=4). Each CLI call pays full startup and model-load cost.",
+      "summary": {
+        "runs": 1,
+        "single_sample": {
+          "wall_ms": 21721.7,
+          "cpu_seconds": 6.9,
+          "cpu_percent": 31.8,
+          "peak_rss_bytes": 219037696,
+          "tree_peak_rss_bytes": 220229632,
+          "parent_rss_bytes": 27029504,
+          "model_bytes": 21615516,
+          "child_rss_after_bytes": 0,
+          "segments": 50,
+          "characters": 2871,
+          "batch_size": 4,
+          "cli_calls": 13,
+          "returned_count": 50,
+          "length_ok": true,
+          "per_segment_ms": 434.4,
+          "segments_per_second": 2.3
+        }
+      },
+      "samples": [
+        {
+          "wall_ms": 21721.7,
+          "cpu_seconds": 6.9,
+          "cpu_percent": 31.8,
+          "peak_rss_bytes": 219037696,
+          "tree_peak_rss_bytes": 220229632,
+          "parent_rss_bytes": 27029504,
+          "model_bytes": 21615516,
+          "child_rss_after_bytes": 0,
+          "segments": 50,
+          "characters": 2871,
+          "batch_size": 4,
+          "cli_calls": 13,
+          "returned_count": 50,
+          "length_ok": true,
+          "per_segment_ms": 434.4,
+          "segments_per_second": 2.3
+        }
+      ]
+    },
+    "batch_mapping_check": {
+      "description": "Batch line mapping: ten lines each carry a unique number; every output position must contain its own number (detects shifted lines).",
+      "passed": true,
+      "matched": 10,
+      "total": 10,
+      "summary": {
+        "runs": 1,
+        "single_sample": {
+          "wall_ms": 1617.1,
+          "cpu_seconds": 0.5,
+          "cpu_percent": 30.9,
+          "peak_rss_bytes": 184750080,
+          "tree_peak_rss_bytes": 191700992,
+          "parent_rss_bytes": 27029504,
+          "model_bytes": 21615516,
+          "child_rss_after_bytes": 0,
+          "segments": 10,
+          "returned_count": 10
+        }
+      },
+      "rows": [
+        {
+          "index": 0,
+          "source": "The reference number is 100.",
+          "expected_number": "100",
+          "output": "شماره مرجع 100 است.",
+          "matched": true
+        },
+        {
+          "index": 1,
+          "source": "The reference number is 101.",
+          "expected_number": "101",
+          "output": "شماره مرجع 101 است.",
+          "matched": true
+        },
+        {
+          "index": 2,
+          "source": "The reference number is 102.",
+          "expected_number": "102",
+          "output": "شماره مرجع 102 است.",
+          "matched": true
+        },
+        {
+          "index": 3,
+          "source": "The reference number is 103.",
+          "expected_number": "103",
+          "output": "شماره مرجع 103 است.",
+          "matched": true
+        },
+        {
+          "index": 4,
+          "source": "The reference number is 104.",
+          "expected_number": "104",
+          "output": "شماره مرجع 104 است.",
+          "matched": true
+        },
+        {
+          "index": 5,
+          "source": "The reference number is 105.",
+          "expected_number": "105",
+          "output": "شماره مرجع 105 است.",
+          "matched": true
+        },
+        {
+          "index": 6,
+          "source": "The reference number is 106.",
+          "expected_number": "106",
+          "output": "شماره مرجع 106 است.",
+          "matched": true
+        },
+        {
+          "index": 7,
+          "source": "The reference number is 107.",
+          "expected_number": "107",
+          "output": "شماره مرجع 107 است.",
+          "matched": true
+        },
+        {
+          "index": 8,
+          "source": "The reference number is 108.",
+          "expected_number": "108",
+          "output": "شماره مرجع 108 است.",
+          "matched": true
+        },
+        {
+          "index": 9,
+          "source": "The reference number is 109.",
+          "expected_number": "109",
+          "output": "شماره مرجع 109 است.",
+          "matched": true
+        }
+      ]
+    },
+    "placeholder_survival": {
+      "description": "Engine-level placeholder survival on short synthetic sentences. The tiny model can drop/corrupt tokens in longer sentences; the pipeline's token protection, alternate styles and split-around fallback handle that, not the raw engine.",
+      "markers_found": 8,
+      "markers_expected": 8,
+      "summary": {
+        "runs": 1,
+        "single_sample": {
+          "wall_ms": 1667.5,
+          "cpu_seconds": 0.57,
+          "cpu_percent": 34.2,
+          "peak_rss_bytes": 178270208,
+          "tree_peak_rss_bytes": 186744832,
+          "parent_rss_bytes": 27029504,
+          "model_bytes": 21615516,
+          "child_rss_after_bytes": 0,
+          "segments": 7,
+          "returned_count": 7
+        }
+      },
+      "rows": [
+        {
+          "source": "Click [[FEX_0]] now.",
+          "expected_markers": [
+            "[[FEX_0]]"
+          ],
+          "output": "اکنون کلیک کنید [[FEX_0]].",
+          "found": [
+            "[[FEX_0]]"
+          ],
+          "missing": []
+        },
+        {
+          "source": "Press {{FEX_0}} to continue.",
+          "expected_markers": [
+            "{{FEX_0}}"
+          ],
+          "output": "فشار {{FEX_0}} برای ادامه.",
+          "found": [
+            "{{FEX_0}}"
+          ],
+          "missing": []
+        },
+        {
+          "source": "Press ⟦FEX_0⟧ to continue.",
+          "expected_markers": [
+            "⟦FEX_0⟧"
+          ],
+          "output": "برای ادامه فشار ⟦FEX_0⟧ فشار دهید.",
+          "found": [
+            "⟦FEX_0⟧"
+          ],
+          "missing": []
+        },
+        {
+          "source": "Use {player_name} to enter the castle.",
+          "expected_markers": [
+            "{player_name}"
+          ],
+          "output": "برای ورود به قلعه از {player_name} استفاده کنید.",
+          "found": [
+            "{player_name}"
+          ],
+          "missing": []
+        },
+        {
+          "source": "Set %s to 5 and $var to 7.",
+          "expected_markers": [
+            "%s",
+            "$var"
+          ],
+          "output": "تنظیم %s به 5 و $var به 7.",
+          "found": [
+            "%s",
+            "$var"
+          ],
+          "missing": []
+        },
+        {
+          "source": "Visit https://example.com/docs now.",
+          "expected_markers": [
+            "https://example.com/docs"
+          ],
+          "output": "در حال حاضر به https://example.com/docs مراجعه کنید.",
+          "found": [
+            "https://example.com/docs"
+          ],
+          "missing": []
+        },
+        {
+          "source": "Run `print(1)` in the terminal.",
+          "expected_markers": [
+            "`print(1)`"
+          ],
+          "output": "اجرا `print(1)` در ترمینال.",
+          "found": [
+            "`print(1)`"
+          ],
+          "missing": []
+        }
+      ]
+    },
+    "representative_samples": {
+      "description": "Representative en→fa outputs from one real batch call.",
+      "summary": {
+        "runs": 1,
+        "single_sample": {
+          "wall_ms": 1658.4,
+          "cpu_seconds": 0.55,
+          "cpu_percent": 33.2,
+          "peak_rss_bytes": 201482240,
+          "tree_peak_rss_bytes": 192151552,
+          "parent_rss_bytes": 27029504,
+          "model_bytes": 21615516,
+          "child_rss_after_bytes": 0,
+          "segments": 4,
+          "returned_count": 4
+        }
+      },
+      "rows": [
+        {
+          "category": "dialogue",
+          "source": "\"Good morning,\" she said. \"Are you ready?\"",
+          "output": "\"صبح بخیر،\" او گفت. \"آماده ای؟\""
+        },
+        {
+          "category": "fantasy",
+          "source": "The ancient dragon guarded the golden sword beneath the mountain.",
+          "output": "اژدهای باستانی شمشیر طلایی را در زیر کوه محافظت می کرد."
+        },
+        {
+          "category": "technical",
+          "source": "Enable the cache to reduce repeated model startup cost.",
+          "output": "به کش ها رو قادر می سازد تا هزینه های مکرر مدل راه اندازی را کاهش دهد."
+        },
+        {
+          "category": "placeholders",
+          "source": "Click [[FEX_0]] to save version 2.4.1 on 2026-06-07.",
+          "output": "برای ذخیره نسخه 2.4.1 در سال 2026-06-07 کلیک کنید."
+        }
+      ]
+    }
+  },
+  "notes": [
+    "All numbers are measured on this machine in one sequential run; nothing is estimated or invented.",
+    "LocalTranslate loads the model inside each short-lived CLI process, so every call pays CLI startup + model load; there is no warm resident model.",
+    "CPU seconds and process-tree peak RSS come from a 20 ms psutil poller over the CLI descendants; CPU is approximate for very short-lived helper processes.",
+    "GNU time / RUSAGE_CHILDREN only see the direct flatpak launcher (~20 MB RSS, ~0.1 s CPU) and are not used for the headline numbers.",
+    "The short-text latency includes a preceding unrecorded warm-up call; batches were measured after that warm-up without per-batch warm-up.",
+    "Batch sizes 1/10/50 are measured in interleaved rounds (1, 10, 50, 1, 10, 50, …) so drift in system load affects all sizes similarly.",
+    "Thread limits are applied with taskset (selected CPUs) plus OMP_NUM_THREADS / OPENBLAS_NUM_THREADS / MKL_NUM_THREADS (host and Flatpak --env).",
+    "Load average before/after is recorded because other work on the desktop can add noise; compare medians rather than single runs.",
+    "The batch_mapping_check and placeholder_survival results are single runs used as correctness/quality evidence, not timing benchmarks."
+  ]
+}

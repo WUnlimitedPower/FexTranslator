@@ -71,6 +71,10 @@ class SettingsManager:
                     (SETTINGS_KEY, json.dumps(defaults, ensure_ascii=False), now_iso()),
                 )
 
+    def ensure_persisted(self) -> None:
+        """Public helper: make sure the settings row exists (used after clear)."""
+        self._ensure_persisted()
+
     def _read(self) -> dict[str, Any]:
         row = self.db.fetch_one("SELECT value FROM settings WHERE key = ?", (SETTINGS_KEY,))
         if row is None:
@@ -203,7 +207,9 @@ class SettingsManager:
                 new = copy.deepcopy(old)
                 new[section] = copy.deepcopy(defaults[section])
                 new = validate_settings(new)
-            return self._changed(old, new)
+            result = self._changed(old, new)
+            self._ensure_persisted()
+            return result
 
     # ------------------------------------------------------------- import/export
     def export(self) -> dict[str, Any]:

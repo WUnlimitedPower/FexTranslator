@@ -13,6 +13,7 @@ portable/AppImage launcher:
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -43,6 +44,18 @@ def resource_dir() -> Path:
     env = os.environ.get("FEX_RESOURCE_DIR", "").strip()
     if env:
         return Path(env).expanduser()
+    # PyInstaller one-dir/one-file: resources are added under ``_MEIPASS``.
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        candidate = Path(meipass) / "resources"
+        if candidate.is_dir():
+            return candidate
+    # Frozen executable beside a resources/ folder (onedir fallback).
+    if getattr(sys, "frozen", False):
+        exe_dir = Path(sys.executable).resolve().parent
+        for candidate in (exe_dir / "resources", exe_dir / "_internal" / "resources"):
+            if candidate.is_dir():
+                return candidate
     root = project_root() / "resources"
     if root.is_dir():
         return root

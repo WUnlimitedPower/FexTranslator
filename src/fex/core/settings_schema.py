@@ -46,7 +46,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         "default_style": "natural",
         "engine": "auto",
         "cpu_threads": 2,
-        "batch_size": 4,
+        "batch_size": 16,
         "max_input_length": 20000,
         "segment_max_chars": 400,
         "sentence_segmentation": True,
@@ -98,7 +98,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         "port": 8765,
     },
     "documents": {
-        "batch_segments": 8,
+        "batch_segments": 16,
         "checkpoint_every": 1,
         "translate_metadata": False,
     },
@@ -169,9 +169,9 @@ def validate_settings(settings: Mapping[str, Any]) -> dict[str, Any]:
     except (TypeError, ValueError):
         translation["cpu_threads"] = 2
     try:
-        translation["batch_size"] = min(32, max(1, int(translation.get("batch_size", 4))))
+        translation["batch_size"] = min(32, max(1, int(translation.get("batch_size", 16))))
     except (TypeError, ValueError):
-        translation["batch_size"] = 4
+        translation["batch_size"] = 16
     try:
         translation["max_input_length"] = min(
             200_000, max(500, int(translation.get("max_input_length", 20000)))
@@ -281,9 +281,9 @@ def validate_settings(settings: Mapping[str, Any]) -> dict[str, Any]:
 
     documents = out.setdefault("documents", {})
     try:
-        documents["batch_segments"] = min(32, max(1, int(documents.get("batch_segments", 8))))
+        documents["batch_segments"] = min(32, max(1, int(documents.get("batch_segments", 16))))
     except (TypeError, ValueError):
-        documents["batch_segments"] = 8
+        documents["batch_segments"] = 16
     try:
         documents["checkpoint_every"] = min(50, max(1, int(documents.get("checkpoint_every", 1))))
     except (TypeError, ValueError):

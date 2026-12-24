@@ -72,6 +72,7 @@ class _Prepared:
     protector: Any = None
     raw: str = ""
     translated: str = ""
+    cache_key: str = ""
     report: ProtectionReport = field(default_factory=ProtectionReport)
     cache_hit: bool = False
     source_has_protection: bool = False
@@ -268,6 +269,7 @@ class TranslationPipeline:
                 threads=options.cpu_threads,
                 salt=salt,
             )
+            item.cache_key = key
             cached = self.cache.get(key) if options.cache else None
             if cached is not None:
                 try:
@@ -355,6 +357,8 @@ class TranslationPipeline:
             if report.ok:
                 p.translated = restored
                 p.report = report
+                if options.cache and p.cache_key:
+                    self.cache.put(p.cache_key, p.raw)
                 continue
 
             # Retry with alternative token styles.

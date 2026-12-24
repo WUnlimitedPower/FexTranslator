@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Fex Translator
+Name[fa]=فکس ترنسلیتور
+GenericName=English–Persian Translator
+GenericName[fa]=مترجم انگلیسی به فارسی
+Comment=Private, offline English-to-Persian translation
+Comment[fa]=ترجمه‌ی آفلاین و خصوصی انگلیسی به فارسی
+Exec=@EXEC@
+Icon=fex-translator
+Terminal=false
+Categories=Utility;
+Keywords=translate;translation;persian;farsi;offline;translator;
+StartupNotify=true
+StartupWMClass=FexTranslator

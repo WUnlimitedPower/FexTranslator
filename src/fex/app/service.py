@@ -560,9 +560,12 @@ class FexService:
         result: dict[str, Any] = {}
         if hasattr(self.db, "clear_all"):
             try:
-                result["database"] = self.db.clear_all(keep_settings=keep_settings)
+                result["database"] = self.db.clear_all(include_settings=not keep_settings)
             except TypeError:
-                result["database"] = self.db.clear_all()
+                try:
+                    result["database"] = self.db.clear_all()
+                except Exception as exc:
+                    result["database"] = {"error": str(exc)}
         if not keep_settings and hasattr(self.settings, "reset"):
             try:
                 self.settings.reset()

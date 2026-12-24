@@ -32,6 +32,7 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import signal
 import subprocess
 import threading
 import time
@@ -211,7 +212,11 @@ class LocalTranslateEngine(TranslationEngine):
         self._probe_at = 0.0
         self._last_peak_rss = 0
         self._active_sampler: PeakRssSampler | None = None
-        self._retried_without_env = False
+        # Flatpak ``run --env=...`` is supported by every current release, but
+        # older Flatpak builds reject the option.  When that happens the
+        # capability is disabled for the lifetime of this engine instance so
+        # later calls do not repeat the failing command.
+        self._env_flags_supported = True
 
     # ------------------------------------------------------------------ probe
     def _model_filenames(self) -> tuple[str, ...]:
@@ -311,9 +316,15 @@ class LocalTranslateEngine(TranslationEngine):
         model_size = 0
         found: list[str] = []
         expected = self._model_filenames()
+        model_dir_exists = False
+        registry_present = False
         if install_dir:
             model_dir = Path(install_dir) / MODEL_DIR_RELATIVE
             model_path = str(model_dir)
+            try:
+                model_dir_exists = model_dir.is_dir()
+            except OSError:
+                model_dir_exists = False
             for filename in expected:
                 candidate = model_dir / filename
                 try:
@@ -322,32 +333,56 @@ class LocalTranslateEngine(TranslationEngine):
                         model_size += candidate.stat().st_size
                 except OSError:
                     continue
+            try:
+                registry_present = (model_dir / "registry.json").is_file()
+            except OSError:
+                registry_present = False
 
-        if len(found) == len(expected):
+        pair_label = f"{self.source_lang}→{self.target_lang}"
+        if len(found) == len(expected) and registry_present:
             detail = (
                 f"LocalTranslate {version or 'unknown version'} found; official CLI mode "
                 f"(`flatpak run --command={self.command_name}`); model files: "
-                f"{len(found)}/{len(expected)} ({model_size / 1_048_576:.1f} MB) under {model_path}."
+                f"{len(found)}/{len(expected)} ({model_size / 1_000_000:.1f} MB) under {model_path}."
             )
             error = ""
-        elif found:
-            detail = (
-                f"LocalTranslate {version or 'unknown version'} found, but only "
-                f"{len(found)}/{len(expected)} model files were found under {model_path}; "
-                "translation may fail."
-            )
-            error = ""
+            available = True
+        elif model_dir_exists:
+            # The app is installed and its model directory is readable, but the
+            # requested pair is missing or incomplete.  The CLI cannot serve it,
+            # so report unavailable (this lets the manager fall back to another
+            # engine instead of failing every translation).
+            missing = [name for name in expected if name not in found]
+            if not found:
+                error = (
+                    f"LocalTranslate {version or 'unknown version'} is installed but the "
+                    f"{pair_label} model files are missing under {model_path}."
+                )
+            else:
+                missing_label = ", ".join(missing) if missing else "registry.json"
+                error = (
+                    f"LocalTranslate {version or 'unknown version'} is installed but the "
+                    f"{pair_label} model is incomplete under {model_path} "
+                    f"(missing: {missing_label})."
+                )
+            detail = error + " Translation is unavailable until the Flatpak app is reinstalled."
+            available = False
         else:
+            # The installation directory (or its model directory) could not be
+            # inspected — e.g. an unusual Flatpak layout or a permission issue.
+            # Do not mark the engine unavailable on a guess: let the CLI itself
+            # be the source of truth.
             detail = (
-                f"LocalTranslate {version or 'unknown version'} found, but the "
-                f"{self.source_lang}→{self.target_lang} model files were not found"
-                + (f" under {model_path}" if model_path else " (installation directory unknown)")
-                + "."
+                f"LocalTranslate {version or 'unknown version'} found; official CLI mode "
+                f"(`flatpak run --command={self.command_name}`). The {pair_label} model files "
+                "could not be verified under the Flatpak install; the CLI will report an "
+                "error if the model is missing."
             )
             error = ""
+            available = True
 
         return _Probe(
-            available=True,
+            available=available,
             error=error,
             detail=detail,
             version=version,
@@ -685,6 +720,9 @@ class LocalTranslateEngine(TranslationEngine):
                 encoding="utf-8",
                 errors="replace",
                 env=env,
+                # Own session/process group so a timeout or interrupt can kill
+                # the whole flatpak→bwrap→localtranslate tree.
+                start_new_session=True,
             )
         except FileNotFoundError as exc:
             raise EngineUnavailableError(
@@ -702,18 +740,16 @@ class LocalTranslateEngine(TranslationEngine):
             try:
                 stdout, stderr = proc.communicate(input=payload, timeout=timeout)
             except subprocess.TimeoutExpired as exc:
-                try:
-                    proc.kill()
-                except Exception:
-                    pass
-                try:
-                    proc.communicate(timeout=5)
-                except Exception:
-                    pass
+                self._abort_and_reap(proc)
                 raise EngineTimeoutError(
                     f"LocalTranslate did not finish within {timeout:.0f}s; "
                     "the engine may be busy or the input too large."
                 ) from exc
+            except BaseException:
+                # KeyboardInterrupt / SystemExit / unexpected pipe error: never
+                # leave the model process running in the background.
+                self._abort_and_reap(proc)
+                raise
         finally:
             self._active_sampler = None
             if sampler is not None:
@@ -725,16 +761,49 @@ class LocalTranslateEngine(TranslationEngine):
     def _execute(
         self, payload: str, options: TranslationOptions
     ) -> tuple[int, str, str]:
-        argv, env, used_env_flags = self._build_command(options)
+        argv, env, used_env_flags = self._build_command(
+            options, include_env_flags=self._env_flags_supported
+        )
         timeout = self._timeout_for(payload)
         rc, stdout, stderr = self._spawn(argv, payload, timeout, env)
-        if rc != 0 and used_env_flags and not self._retried_without_env and _mentions_unknown_option(stderr):
-            # Older Flatpak releases do not know ``--env``: retry once with the
-            # host environment only.
-            self._retried_without_env = True
+        if rc != 0 and used_env_flags and _mentions_unknown_option(stderr):
+            # Older Flatpak releases do not know ``--env``: disable the option
+            # for this instance and retry once with the host environment only.
+            self._env_flags_supported = False
             argv, env, _ = self._build_command(options, include_env_flags=False)
             rc, stdout, stderr = self._spawn(argv, payload, timeout, env)
         return rc, stdout, stderr
+
+    @staticmethod
+    def _kill_process_tree(proc: subprocess.Popen) -> None:
+        """Kill the CLI process and every descendant after an aborted call.
+
+        ``flatpak run`` execs ``bwrap`` which in turn spawns the real
+        ``localtranslate`` process.  Killing only the direct child can leave the
+        model process running (and still burning CPU) after a timeout or a
+        ``KeyboardInterrupt``.  The child is started in a new session, so its
+        process group covers the whole tree.
+        """
+        try:
+            pgid = os.getpgid(proc.pid)
+        except Exception:
+            pgid = None
+        if pgid is not None and pgid == proc.pid:
+            try:
+                os.killpg(pgid, signal.SIGKILL)
+            except Exception:
+                pass
+        try:
+            proc.kill()
+        except Exception:
+            pass
+
+    def _abort_and_reap(self, proc: subprocess.Popen) -> None:
+        self._kill_process_tree(proc)
+        try:
+            proc.communicate(timeout=5)
+        except Exception:
+            pass
 
     def _invoke(self, lines: list[str], options: TranslationOptions) -> list[str]:
         payload = "\n".join(lines)

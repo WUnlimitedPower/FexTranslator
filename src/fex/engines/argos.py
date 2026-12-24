@@ -70,8 +70,8 @@ class ArgosEngine(TranslationEngine):
     kind = "neural_mt"
     backend = "argostranslate (Python package, optional)"
     license = (
-        "MIT (Argos Translate); installed en→fa model package carries its own license "
-        "(see Argos package metadata)"
+        "MIT or CC0-1.0 (Argos Translate is dual-licensed); the installed en→fa model "
+        "package carries its own terms (the Argos package index declares no license field)"
     )
     description = (
         "Optional fallback engine backed by Argos Translate. Only available when the "

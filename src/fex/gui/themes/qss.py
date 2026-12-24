@@ -47,6 +47,28 @@ QLabel[role="error"] { color: $danger; font-weight: 500; }
 QLabel[role="mono"] { font-family: "DejaVu Sans Mono", "JetBrains Mono", monospace; font-size: ${fs_small}px; color: $muted; }
 QLabel[role="badge"] { font-size: ${fs_tiny}px; font-weight: 600; color: $accent_text; }
 QLabel[role="fa"] { font-size: ${fs_editor_fa}px; color: $text; }
+QLabel[role="hero"] { font-size: ${fs_h1}px; font-weight: 700; color: $text; }
+QLabel[role="brand"] { font-size: ${fs_brand}px; font-weight: 700; color: $text; letter-spacing: 0.2px; }
+QLabel[role="value"] { font-size: ${fs_body}px; font-weight: 600; color: $text; }
+QLabel[role="page_title"] { font-size: 22px; font-weight: 700; color: $text; }
+QLabel[role="page_subtitle"] { font-size: 12px; color: $muted; }
+QLabel[role="error"]:disabled { color: $faint; }
+
+QLabel#Badge {
+    border-radius: 9px;
+    padding: 2px 9px;
+    font-size: ${fs_tiny}px;
+    font-weight: 600;
+    background-color: $accent_soft;
+    color: $accent_text;
+    border: 1px solid transparent;
+}
+QLabel#Badge[kind="success"] { background-color: $success_soft; color: $success; }
+QLabel#Badge[kind="warning"] { background-color: $warning_soft; color: $warning; }
+QLabel#Badge[kind="danger"] { background-color: $danger_soft; color: $danger; }
+QLabel#Badge[kind="info"] { background-color: $info_soft; color: $info; }
+QLabel#Badge[kind="violet"] { background-color: $violet_soft; color: $violet; }
+QLabel#Badge[kind="neutral"] { background-color: $surface3; color: $muted; }
 
 QFrame#Card {
     background-color: $surface;
@@ -146,7 +168,8 @@ QComboBox:hover { border-color: $border_strong; }
 QComboBox:focus { border-color: $accent; }
 QComboBox:disabled { color: $faint; background-color: $surface2; }
 QComboBox::drop-down { border: none; background: transparent; width: 30px; }
-QComboBox::down-arrow { image: none; width: 0; height: 0; }
+QComboBox[fex="true"]::down-arrow { image: none; width: 0; height: 0; }
+QComboBox[fex="true"]::drop-down { width: 30px; }
 QComboBox QAbstractItemView {
     background-color: $surface;
     color: $text;
@@ -185,8 +208,10 @@ QSpinBox::up-button, QDoubleSpinBox::up-button { subcontrol-position: top right;
 QSpinBox::down-button, QDoubleSpinBox::down-button { subcontrol-position: bottom right; margin-bottom: 4px; }
 QSpinBox::up-button:hover, QSpinBox::down-button:hover,
 QDoubleSpinBox::up-button:hover, QDoubleSpinBox::down-button:hover { background-color: $surface3; border-radius: 6px; }
-QSpinBox::up-arrow, QSpinBox::down-arrow,
-QDoubleSpinBox::up-arrow, QDoubleSpinBox::down-arrow { image: none; width: 0; height: 0; }
+QSpinBox[fex="true"]::up-arrow, QSpinBox[fex="true"]::down-arrow,
+QDoubleSpinBox[fex="true"]::up-arrow, QDoubleSpinBox[fex="true"]::down-arrow {
+    image: none; width: 0; height: 0;
+}
 
 QSlider { min-height: 22px; background: transparent; }
 QSlider::groove:horizontal { height: 6px; background-color: $surface3; border-radius: 3px; }
@@ -297,13 +322,65 @@ QCheckBox::indicator {
     width: 18px; height: 18px; border-radius: 5px;
     border: 1px solid $border_strong; background-color: $input_bg;
 }
-QCheckBox::indicator:checked { background-color: $accent; border-color: $accent; }
+QCheckBox::indicator:hover { border-color: $accent; }
+QCheckBox::indicator:checked {
+    image: url("$check_icon");
+    background-color: $accent;
+    border-color: $accent;
+}
+
+QPushButton[kind="primary"] {
+    background-color: $accent;
+    color: $on_accent;
+    border-color: $accent;
+}
+QPushButton[kind="primary"]:hover { background-color: $accent_hover; border-color: $accent_hover; }
+QPushButton[kind="primary"]:pressed { background-color: $accent_pressed; }
+QPushButton[kind="primary"]:disabled { background-color: $surface3; border-color: $surface3; color: $faint; }
+QPushButton[kind="ghost"] { background-color: transparent; border-color: transparent; color: $muted; }
+QPushButton[kind="ghost"]:hover { background-color: $surface2; border-color: transparent; color: $text; }
+
+QFrame#TopBar { background: transparent; border: 0; border-bottom: 1px solid $border; }
+QFrame#SettingRow { background: transparent; border: 0; border-bottom: 1px solid $border; }
+QFrame#SettingRow QLabel[role="body"] { font-weight: 600; }
+QFrame#SettingRow QLabel[role="caption"] { padding-top: 1px; }
+QScrollArea#PageScroll { background: transparent; border: 0; }
+QScrollArea#PageScroll > QWidget > QWidget { background: transparent; }
+QTextEdit#ReadOnlyText { background-color: $surface2; border-color: $border; }
+QTextEdit#CodeEditor, QPlainTextEdit#CodeEditor {
+    font-family: "DejaVu Sans Mono", "JetBrains Mono", "Liberation Mono", monospace;
+    font-size: ${fs_small}px;
+}
+QLineEdit#TokenField { letter-spacing: 1.5px; }
+QTextEdit#PersianInput { font-size: ${fs_editor_fa}px; }
+QLabel#EmptyTitle { font-size: ${fs_h3}px; font-weight: 600; color: $text; }
+QLabel#EmptyHint { font-size: ${fs_small}px; color: $muted; }
+QWidget#ToastLayer { background: transparent; }
+QFrame#Toast { background-color: $surface; }
+QFrame#DialogFooter { background: transparent; border: 0; }
+QDialog#FexDialog QLabel[role="h2"] { padding-bottom: 2px; }
 """
 )
+
+_CHECK_PLACEHOLDER = ""
+
+
+def _check_icon_path() -> str:
+    """Absolute path to the white check mark used inside checkboxes."""
+    try:
+        from fex.core.paths import resource_dir
+
+        path = resource_dir() / "icons" / "check-white.png"
+        if path.is_file():
+            return path.as_posix()
+    except Exception:
+        pass
+    return ""
 
 
 def build_qss(tokens: Tokens, font_scale: float = 1.0) -> str:
     values = tokens.qss_vars()
     for name, size in font_sizes(font_scale).items():
         values[f"fs_{name}"] = str(size)
+    values["check_icon"] = _check_icon_path()
     return _QSS.safe_substitute(values)

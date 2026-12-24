@@ -22,7 +22,7 @@ import socket
 import urllib.parse
 from dataclasses import dataclass
 
-DEFAULT_PROXY = "socks5h://127.0.0.1:20170"
+DEFAULT_PROXY = "socks5h://127.0.0.1:10808"
 ALLOWED_SCHEMES = {"socks5", "socks5h"}
 _REAL_SOCKET = socket.socket  # captured before any PySocks monkey-patch
 

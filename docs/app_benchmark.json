@@ -1,0 +1,86 @@
+{
+  "generated_at": "2026-12-24T05:25:21+0330",
+  "host": {
+    "platform": "Linux 7.0.0-56-generic",
+    "cpu_count": 4,
+    "ram_total_mb": 7592.2,
+    "ram_available_mb_at_end": 2402.9
+  },
+  "engine": {
+    "name": "localtranslate",
+    "model_size_mb": 20.61,
+    "model_name": "Firefox Translations en→fa (intgemm alphas)"
+  },
+  "memory_mb": {
+    "cli_process_idle_before_service": 22.0,
+    "cli_process_idle_after_service_init": 26.4,
+    "peak_service_process": 27.9,
+    "peak_engine_child_tree": 206.0,
+    "peak_process_plus_engine": 233.9
+  },
+  "short_translations": {
+    "count": 3,
+    "wall_ms": [
+      2598.4,
+      2315.7,
+      2496.9
+    ],
+    "median_wall_ms": 2496.9,
+    "results": [
+      {
+        "source": "Hello, how are you?",
+        "translation": "سلام، حالتون چطوره؟",
+        "quality": "acceptable",
+        "duration_ms": 2580.36
+      },
+      {
+        "source": "I can't do this. The guards are coming!",
+        "translation": "من نمی‌تونم این کار رو بکنم. نگهبان‌ها دارن میان!",
+        "quality": "acceptable",
+        "duration_ms": 2301.18
+      },
+      {
+        "source": "The ancient sword of Eldoria lies beneath the mountain.",
+        "translation": "شمشیر باستانی Eldoria در زیر کوه قرار دارد.",
+        "quality": "acceptable",
+        "duration_ms": 2483.72
+      }
+    ]
+  },
+  "batch_50_segments": {
+    "segments": 50,
+    "batch_size_setting": 16,
+    "wall_ms": 9871.8,
+    "segments_per_second": 5.06,
+    "chars": 2990,
+    "chars_per_second": 302.9,
+    "quality": "acceptable",
+    "segments_processed": 50
+  },
+  "cache": {
+    "first_call_ms": 2578.9,
+    "second_call_ms": 25.0,
+    "first_cache_hit": false,
+    "second_cache_hit": true,
+    "stats": {
+      "hits": 1,
+      "misses": 1,
+      "entries": 1,
+      "max_entries": 256,
+      "evictions": 0,
+      "hit_rate": 0.5,
+      "lookups": 2
+    }
+  },
+  "stats_summary": {
+    "translations": 6,
+    "words": 483,
+    "chars": 3183,
+    "segments": 55
+  },
+  "notes": [
+    "Measured on the real FexService pipeline with LocalTranslate CLI; model is loaded per call and exits.",
+    "Peak process-tree memory is sampled every 20 ms (psutil) and includes the Fex process plus engine descendants.",
+    "Screenshots use DemoService fixtures; these numbers do not."
+  ]
+}

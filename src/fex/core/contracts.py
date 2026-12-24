@@ -292,7 +292,7 @@ class TranslationOptions(Serializable):
     style: str = "natural"
     engine: str = "auto"
     cpu_threads: int = 2
-    batch_size: int = 4
+    batch_size: int = 16
     max_input_length: int = 20000
     segment_max_chars: int = 400
     use_glossary: bool = True

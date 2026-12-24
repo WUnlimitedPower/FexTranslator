@@ -10,9 +10,19 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from PySide6.QtCore import QByteArray, QEasingCurve, QObject, QPropertyAnimation, Signal
-from PySide6.QtCore import QAbstractAnimation
-from PySide6.QtWidgets import QGraphicsOpacityEffect, QWidget
+from PySide6.QtCore import (
+    QAbstractAnimation,
+    QByteArray,
+    QEasingCurve,
+    QObject,
+    QParallelAnimationGroup,
+    QPointF,
+    Property,
+    QPropertyAnimation,
+    QRectF,
+    Signal,
+)
+from PySide6.QtWidgets import QGraphicsEffect, QGraphicsOpacityEffect, QWidget
 
 _enabled = True
 
@@ -124,6 +134,146 @@ def fade_in(widget: QWidget, ms: int = 220, start: float = 0.0, on_finished: Cal
     animation = QPropertyAnimation(effect, b"opacity", widget)
     animation.setDuration(int(ms))
     animation.setStartValue(effect.opacity())
+    animation.setEndValue(1.0)
+    animation.setEasingCurve(QEasingCurve.Type.OutCubic)
+    if on_finished is not None:
+        animation.finished.connect(on_finished)
+    animation.start(QAbstractAnimation.DeletionPolicy.DeleteWhenStopped)
+    return animation
+
+
+class SlideFadeEffect(QGraphicsEffect):
+    """Translate + fade a widget's rendering without touching its layout.
+
+    Used for page transitions and lightweight panel reveals.  ``offset`` is
+    the vertical displacement in pixels (positive = starts lower, slides up),
+    ``opacity`` is 0..1.  Both are Qt properties so they can be driven by
+    :class:`QPropertyAnimation` inside a :class:`QParallelAnimationGroup`.
+    """
+
+    def __init__(self, parent: QObject | None = None) -> None:
+        super().__init__(parent)
+        self._offset = 0.0
+        self._opacity = 1.0
+
+    def _get_offset(self) -> float:
+        return self._offset
+
+    def _set_offset(self, value: float) -> None:
+        self._offset = float(value)
+        self.update()
+
+    def _get_opacity(self) -> float:
+        return self._opacity
+
+    def _set_opacity(self, value: float) -> None:
+        self._opacity = max(0.0, min(1.0, float(value)))
+        self.update()
+
+    offset = Property(float, _get_offset, _set_offset)
+    opacity = Property(float, _get_opacity, _set_opacity)
+
+    def boundingRectFor(self, rect: QRectF) -> QRectF:  # noqa: N802 - Qt API name
+        margin = abs(self._offset) + 2.0
+        return QRectF(rect).adjusted(0.0, -margin, 0.0, margin)
+
+    def draw(self, painter: Any) -> None:  # Qt virtual
+        pixmap = self.sourcePixmap()
+        if pixmap is None or pixmap.isNull():
+            return
+        painter.save()
+        painter.setOpacity(self._opacity)
+        painter.drawPixmap(QPointF(0.0, self._offset), pixmap)
+        painter.restore()
+
+
+def page_transition(
+    widget: QWidget,
+    ms: int = 210,
+    offset: float = 18.0,
+    on_finished: Callable[[], None] | None = None,
+) -> QParallelAnimationGroup | None:
+    """Fade + slide ``widget`` in using real Qt animations.
+
+    Returns the running :class:`QParallelAnimationGroup`, or ``None`` when
+    motion is disabled (the widget is shown instantly in that case).
+    """
+    if widget is None:
+        if on_finished is not None:
+            on_finished()
+        return None
+    previous = getattr(widget, "_fex_transition", None)
+    if previous is not None:
+        try:
+            previous.stop()
+        except RuntimeError:
+            pass
+        widget._fex_transition = None  # type: ignore[attr-defined]
+    if not _enabled or int(ms) <= 0:
+        try:
+            widget.setGraphicsEffect(None)
+        except RuntimeError:
+            pass
+        if on_finished is not None:
+            on_finished()
+        return None
+    effect = SlideFadeEffect(widget)
+    effect._set_offset(float(offset))
+    effect._set_opacity(0.0)
+    widget.setGraphicsEffect(effect)
+
+    group = QParallelAnimationGroup(widget)
+    slide = QPropertyAnimation(effect, b"offset", group)
+    slide.setDuration(int(ms))
+    slide.setStartValue(float(offset))
+    slide.setEndValue(0.0)
+    slide.setEasingCurve(QEasingCurve.Type.OutCubic)
+    fade = QPropertyAnimation(effect, b"opacity", group)
+    fade.setDuration(int(ms))
+    fade.setStartValue(0.0)
+    fade.setEndValue(1.0)
+    fade.setEasingCurve(QEasingCurve.Type.OutCubic)
+    group.addAnimation(slide)
+    group.addAnimation(fade)
+
+    def _cleanup() -> None:
+        try:
+            if widget.graphicsEffect() is effect:
+                widget.setGraphicsEffect(None)
+        except RuntimeError:
+            pass
+        try:
+            widget._fex_transition = None  # type: ignore[attr-defined]
+        except RuntimeError:
+            pass
+        if on_finished is not None:
+            on_finished()
+
+    group.finished.connect(_cleanup)
+    widget._fex_transition = group  # type: ignore[attr-defined]
+    group.start()
+    return group
+
+
+def slide_in_from_right(
+    widget: QWidget,
+    ms: int = 240,
+    distance: int = 26,
+    on_finished: Callable[[], None] | None = None,
+) -> QPropertyAnimation | None:
+    """Fade/slide a transient widget (e.g. a toast) in from the right."""
+    if not _enabled or int(ms) <= 0:
+        widget.setGraphicsEffect(None)
+        if on_finished is not None:
+            on_finished()
+        return None
+    effect = widget.graphicsEffect()
+    if not isinstance(effect, QGraphicsOpacityEffect):
+        effect = make_opacity(widget, 0.0)
+    effect.setOpacity(0.0)
+    animation = QPropertyAnimation(effect, b"opacity", widget)
+    animation.setDuration(int(ms))
+    animation.setStartValue(0.0)
     animation.setEndValue(1.0)
     animation.setEasingCurve(QEasingCurve.Type.OutCubic)
     if on_finished is not None:

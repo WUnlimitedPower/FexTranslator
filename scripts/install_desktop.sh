@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Install a per-user Fex Translator desktop launcher and icon (no root needed).
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+MODE="auto"
+for arg in "$@"; do
+    case "$arg" in
+        --source) MODE="source" ;;
+        --bundle) MODE="bundle" ;;
+        -h|--help)
+            echo "Usage: scripts/install_desktop.sh [--source|--bundle]"
+            exit 0 ;;
+        *) echo "Unknown option: $arg" >&2; exit 2 ;;
+    esac
+done
+BUNDLE="$ROOT/dist/FexTranslator/FexTranslator"
+if [ "$MODE" = "auto" ]; then
+    if [ -x "$BUNDLE" ]; then MODE="bundle"; else MODE="source"; fi
+fi
+if [ "$MODE" = "bundle" ]; then
+    if [ ! -x "$BUNDLE" ]; then
+        echo "Bundle not found: $BUNDLE" >&2
+        echo "Build it first with: scripts/build_app.sh" >&2
+        exit 1
+    fi
+    EXEC="$BUNDLE"
+else
+    EXEC="$ROOT/run.sh"
+fi
+APPS="$HOME/.local/share/applications"
+ICONS="$HOME/.local/share/icons/hicolor"
+mkdir -p "$APPS" "$ICONS/256x256/apps" "$ICONS/scalable/apps"
+ICON_SRC=""
+for candidate in "$ROOT/resources/icons/fex-256.png" "$ROOT/packaging/icons/fex-256.png"; do
+    if [ -f "$candidate" ]; then ICON_SRC="$candidate"; break; fi
+done
+if [ -z "$ICON_SRC" ]; then
+    echo "No icon found (resources/icons/fex-256.png or packaging/icons/fex-256.png)" >&2
+    exit 1
+fi
+cp -f "$ICON_SRC" "$ICONS/256x256/apps/fex-translator.png"
+SVG_SRC=""
+for candidate in "$ROOT/resources/icons/fex.svg" "$ROOT/packaging/fex-icon.svg"; do
+    if [ -f "$candidate" ]; then SVG_SRC="$candidate"; break; fi
+done
+if [ -n "$SVG_SRC" ]; then cp -f "$SVG_SRC" "$ICONS/scalable/apps/fex-translator.svg"; fi
+TMP="$(mktemp)"
+sed "s|@EXEC@|$EXEC|g" "$ROOT/packaging/fex-translator.desktop.in" > "$TMP"
+install -m 644 "$TMP" "$APPS/fex-translator.desktop"
+rm -f "$TMP"
+if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database "$APPS" >/dev/null 2>&1 || true
+fi
+if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+    gtk-update-icon-cache -f -t "$ICONS" >/dev/null 2>&1 || true
+fi
+echo "✓ Installed desktop launcher: $APPS/fex-translator.desktop"
+echo "  Exec: $EXEC"
+echo "  Icon: $ICONS/256x256/apps/fex-translator.png"
+echo "  If the menu entry does not appear immediately, log out/in or run: xfce4-panel --restart"

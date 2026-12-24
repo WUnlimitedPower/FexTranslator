@@ -211,6 +211,18 @@ def parse_json(raw: Any, default: Any = None) -> Any:
         return default
 
 
+class _CallableInt(int):
+    """An ``int`` that can also be called.
+
+    ``Database.schema_version`` is a property, but older callers (including the
+    service facade) sometimes invoke it as a method.  This keeps both
+    ``db.schema_version`` and ``db.schema_version()`` working.
+    """
+
+    def __call__(self) -> int:
+        return int(self)
+
+
 class Database:
     """Owns the SQLite file and its schema.
 
@@ -354,9 +366,9 @@ class Database:
         try:
             with self.connection() as conn:
                 row = conn.execute("SELECT MAX(version) AS v FROM schema_version").fetchone()
-                return int(row["v"] or 0) if row else 0
+                return _CallableInt(int(row["v"] or 0) if row else 0)
         except sqlite3.Error:
-            return 0
+            return _CallableInt(0)
 
     def integrity_check(self) -> str:
         """Return ``"ok"`` or the SQLite integrity report."""
@@ -496,12 +508,26 @@ class Database:
         return source_path
 
     # -------------------------------------------------------------- clear all
-    def clear_all(self, *, include_settings: bool = True) -> dict[str, int]:
+    def clear_all(
+        self,
+        *,
+        include_settings: bool | None = None,
+        keep_settings: bool | None = None,
+    ) -> dict[str, int]:
         """Delete all application data rows (privacy / "clear data").
 
         The schema is preserved.  ``app_meta`` is cleared too, which resets the
         first-run glossary seed marker so defaults are re-created on next open.
+
+        ``keep_settings`` is the inverse of ``include_settings`` and exists so
+        ``clear_all(keep_settings=True)`` (used by the service facade) does not
+        wipe the settings document.  When neither is supplied settings are
+        cleared for backwards compatibility.
         """
+        if keep_settings is not None:
+            include_settings = not bool(keep_settings)
+        if include_settings is None:
+            include_settings = True
         tables: Sequence[str] = ("app_meta", *DATA_TABLES)
         if include_settings:
             tables = (*tables, "settings")
