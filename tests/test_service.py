@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from fex.app.service import FexService
+from fex.core.contracts import GlossaryEntry
 from fex.core.paths import AppPaths
 from fex.engines.manager import EngineManager
 
@@ -88,3 +89,24 @@ def test_clear_application_data_keeps_settings_by_default(service):
     assert service.history.count() == 0
     assert service.settings.get("appearance.theme") == "dark"
     assert service.stats.summary()["translations"] == 0
+
+
+@pytest.mark.integration
+def test_per_request_glossary_override_is_not_persisted(service):
+    saved_count = service.glossary.count()
+    result = service.translate(
+        "The Quest begins in Eldoria. Talk to the guild master.",
+        style="natural",
+        save_history=False,
+        glossary=[
+            GlossaryEntry(source="Quest", target="مأموریت", category="game"),
+            GlossaryEntry(source="Eldoria", target="الدوریا", category="place"),
+        ],
+    )
+    assert "مأموریت" in result.translation
+    assert "الدوریا" in result.translation
+    assert "Quest" not in result.translation
+    assert service.glossary.count() == saved_count
+    # A later call without an override uses the saved glossary again, not the
+    # temporary entries.
+    assert service.glossary.list(query="Quest") == []

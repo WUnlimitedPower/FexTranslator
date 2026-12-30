@@ -53,8 +53,8 @@ def _bridge_root(tmp_path: Path, proxy: str = "socks5h://127.0.0.1:10808") -> Pa
     (bridge / "config.json").write_text(
         json.dumps(
             {
-                "owner_id": 0,
-                "group_id": 0,
+                "owner_id": 1111111111,
+                "group_id": -1001111111111,
                 "proxy": proxy,
                 "poll_timeout": 10,
                 "request_timeout": 35,
@@ -257,7 +257,7 @@ def test_run_test_success_getme_and_message(
     assert client.get_me_called is True
     assert client.sent
     chat_id, text = client.sent[0]
-    assert chat_id == 0
+    assert chat_id == 1111111111
     assert "Fex Translator" in text
     assert token not in text
 

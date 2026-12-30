@@ -48,7 +48,8 @@ from .token_store import (
 
 __all__ = ["TelegramService"]
 
-#: Defaults from docs/ARCHITECTURE.md §11 (owned by the Lead; kept in sync).
+#: Public-safe defaults.  Real Telegram owner/group IDs belong in the local
+#: bridge config or settings database and are never committed.
 DEFAULT_OWNER_ID = 0
 DEFAULT_GROUP_ID = 0
 DEFAULT_PROXY = "socks5h://127.0.0.1:10808"
@@ -217,14 +218,19 @@ class TelegramService:
 
     # ----------------------------------------------------------- bridge facts
     def _bridge_config(self) -> Any:
-        """Read PBridge settings (proxy/owner/group) without any network I/O."""
+        """Read PBridge settings (proxy/owner/group) without any network I/O.
+
+        Uses this service's profile bridge directory so tests and portable
+        profiles never read the developer's real ``data/bridge/config.json``.
+        """
         try:
-            root = str(project_root())
-            if root not in sys.path:
-                sys.path.insert(0, root)
+            repo_root = str(project_root())
+            if repo_root not in sys.path:
+                sys.path.insert(0, repo_root)
             from tgbridge.config import load_config  # noqa: PLC0415 — lazy import
 
-            return load_config(root=project_root() / "data")
+            bridge = self._bridge_dirs[0] if self._bridge_dirs else self.paths.data_dir / "bridge"
+            return load_config(root=bridge.parent)
         except Exception:
             return None
 

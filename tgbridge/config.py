@@ -19,6 +19,8 @@ from pathlib import Path
 from .proxy import DEFAULT_PROXY
 
 # ---------------------------------------------------------------- constants
+# No personal Telegram identifiers are hardcoded in the public repository.
+# Set the real owner/group IDs in <data>/bridge/config.json or the settings DB.
 DEFAULT_OWNER_ID = 0
 DEFAULT_GROUP_ID = 0
 API_BASE = "https://api.telegram.org"

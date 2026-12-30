@@ -10,8 +10,9 @@ from __future__ import annotations
 
 import inspect
 import threading
+import time
 from contextlib import asynccontextmanager
-from dataclasses import asdict, is_dataclass
+from dataclasses import asdict, fields, is_dataclass
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
@@ -19,7 +20,10 @@ from fastapi import Body, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, PlainTextResponse
 
 from fex.api.schemas import (
+    MAX_REQUEST_BYTES,
     AnalyzeStyleRequest,
+    BatchTranslateRequest,
+    BatchTranslateResponse,
     CheckQualityRequest,
     GlossaryCreateRequest,
     GlossaryImportRequest,
@@ -28,6 +32,13 @@ from fex.api.schemas import (
     RewriteRequest,
     StyleExampleRequest,
     TranslateRequest,
+)
+from fex.core.contracts import (
+    STYLE_ALIASES,
+    STYLE_PRESETS,
+    GlossaryEntry,
+    TranslationOptions,
+    normalize_style,
 )
 from fex.core.errors import (
     EngineError,
@@ -43,6 +54,11 @@ from fex.version import APP_NAME, APP_VERSION
 
 API_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
+#: Only one translation job (single or batch) runs at a time.  Engine calls are
+#: serialized anyway; the gate prevents an unbounded backlog of API requests
+#: from piling up in the AnyIO threadpool.
+MAX_CONCURRENT_TRANSLATIONS = 1
+_ALLOWED_OPTION_KEYS = {field.name for field in fields(TranslationOptions)}
 _SECRET_KEYS = {
     "token",
     "bot_token",
@@ -182,6 +198,118 @@ def _repo(service: Any, name: str, label: str) -> Any:
     return repo
 
 
+def _validate_style(value: Any, *, field_name: str = "style") -> str:
+    """Validate a style name instead of silently defaulting to ``natural``."""
+    raw = str(value).strip().lower().replace("-", "_").replace(" ", "_")
+    if raw in STYLE_PRESETS:
+        return raw
+    if raw in STYLE_ALIASES:
+        return STYLE_ALIASES[raw]
+    allowed = ", ".join(STYLE_PRESETS)
+    raise HTTPException(
+        status_code=422,
+        detail=f"Invalid {field_name} {value!r}. Allowed presets: {allowed}.",
+    )
+
+
+def _language_pair(payload: Any) -> tuple[str, str]:
+    source = str(getattr(payload, "source_language", None) or "en").strip().lower()
+    target = str(getattr(payload, "target_language", None) or "fa").strip().lower()
+    if (source, target) != ("en", "fa"):
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                f"Unsupported language pair {source!r} → {target!r}. "
+                "The installed LocalTranslate engine supports English → Persian (en → fa) only; "
+                "no other engine was substituted."
+            ),
+        )
+    return source, target
+
+
+def _ensure_requested_engine(service: Any, engine: Any) -> None:
+    """Reject an explicitly requested engine that is not available.
+
+    ``auto`` may resolve to any available engine and the result reports which
+    one actually ran.  An explicit name must be honoured or the request fails;
+    the manager's normal fallback would otherwise be a silent substitution.
+    """
+    name = str(engine or "").strip().lower()
+    if not name or name in {"auto", "default", "any"}:
+        return
+    manager = getattr(service, "engine_manager", None)
+    if manager is None:
+        # Duck-typed test services may not expose a manager; the request still
+        # reaches the service so its own tests can verify engine selection.
+        return
+    try:
+        available = {str(item).strip().lower() for item in manager.available_engines()}
+    except Exception:
+        available = set()
+    if name not in available:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                f"Requested translation engine {name!r} is not available on this machine. "
+                "No fallback engine was used."
+            ),
+        )
+
+
+def _translation_arguments(service: Any, payload: Any) -> tuple[str | None, dict[str, Any] | None, list[GlossaryEntry] | None]:
+    """Validate a translation request and build service arguments."""
+    _language_pair(payload)
+    options = dict(payload.options or {})
+    unknown = sorted(set(options) - _ALLOWED_OPTION_KEYS)
+    if unknown:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Unknown translation option(s): "
+                + ", ".join(unknown)
+                + ". Allowed options: "
+                + ", ".join(sorted(_ALLOWED_OPTION_KEYS))
+                + "."
+            ),
+        )
+    if "style" in options:
+        options["style"] = _validate_style(options["style"], field_name="options.style")
+    if payload.engine is not None:
+        options["engine"] = payload.engine
+    if payload.threads is not None:
+        options["cpu_threads"] = payload.threads
+    if payload.context is not None:
+        options["context"] = bool(payload.context)
+    if "style" in options and payload.style is not None:
+        # The explicit top-level style wins over the options bag.
+        options["style"] = payload.style
+    requested_engine = options.get("engine")
+    _ensure_requested_engine(service, requested_engine)
+
+    glossary: list[GlossaryEntry] | None = None
+    if payload.glossary is not None:
+        glossary = [
+            GlossaryEntry(
+                source=item.source,
+                target=item.target,
+                preserve=item.preserve,
+                case_sensitive=item.case_sensitive,
+                category=item.category,
+                notes=item.notes,
+                enabled=item.enabled,
+            )
+            for item in payload.glossary
+        ]
+    return payload.style, (options or None), glossary
+
+
+def _require_batch_items(payload: Any) -> None:
+    # Pydantic already enforces the item and total caps; this guard makes the
+    # contract explicit for any future request class reusing the endpoint.
+    if not payload.texts:
+        raise HTTPException(status_code=422, detail="The batch must contain at least one text.")
+
+
 # ---------------------------------------------------------------------------
 # App factory
 # ---------------------------------------------------------------------------
@@ -221,12 +349,45 @@ def create_app(service: Any = None, paths: Any = None) -> FastAPI:
         docs_url="/docs",
         redoc_url=None,
         openapi_url="/openapi.json",
+        servers=[
+            {"url": f"http://{API_HOST}:{DEFAULT_PORT}", "description": "Loopback only"},
+        ],
         lifespan=lifespan,
     )
     app.state.service = service
     app.state.paths = paths
     app.state.owned_service = False
     app.state.lock = threading.Lock()
+    app.state.translation_gate = threading.BoundedSemaphore(MAX_CONCURRENT_TRANSLATIONS)
+
+    # -- request size guard -------------------------------------------------
+    @app.middleware("http")
+    async def _limit_request_body(request: Request, call_next: Any) -> Any:
+        """Reject oversized JSON bodies early with a stable error envelope.
+
+        Pydantic enforces the per-field/batch limits as well.  This guard is a
+        cheap first line of defence for large raw payloads on the loopback API.
+        """
+        header = request.headers.get("content-length")
+        if header:
+            try:
+                length = int(header)
+            except ValueError:
+                length = 0
+            if length > MAX_REQUEST_BYTES:
+                return JSONResponse(
+                    status_code=413,
+                    content={
+                        "error": {
+                            "type": "request_too_large",
+                            "message": (
+                                f"Request body is {length:,} bytes; the maximum is "
+                                f"{MAX_REQUEST_BYTES:,} bytes."
+                            ),
+                        }
+                    },
+                )
+        return await call_next(request)
 
     # -- error mapping -----------------------------------------------------
     @app.exception_handler(FexError)
@@ -287,22 +448,68 @@ def create_app(service: Any = None, paths: Any = None) -> FastAPI:
     # -- translation / language -------------------------------------------
     @app.post("/translate", tags=["translation"])
     def translate(payload: TranslateRequest, request: Request) -> dict[str, Any]:
+        """Translate one English text into Persian.
+
+        The request is executed in a worker thread (FastAPI sync endpoint) and
+        serialized by ``translation_gate`` so concurrent HTTP clients cannot
+        run multiple engine jobs at once.
+        """
         svc = _get_service(request.app)
         _require_engine(svc)
-        options = dict(payload.options or {})
-        if payload.engine is not None:
-            options["engine"] = payload.engine
-        if payload.threads is not None:
-            options["cpu_threads"] = payload.threads
-        result = _call_supported(
-            svc.translate,
-            payload.text,
-            style=payload.style,
-            options=options or None,
-            save_history=payload.save_history,
-            use_cache=payload.use_cache,
-        )
+        style, options, glossary = _translation_arguments(svc, payload)
+        with request.app.state.translation_gate:
+            result = _call_supported(
+                svc.translate,
+                payload.text,
+                style=style,
+                options=options,
+                save_history=payload.save_history,
+                use_cache=payload.use_cache,
+                glossary=glossary,
+            )
         return _plain(result)
+
+    @app.post(
+        "/translate/batch",
+        response_model=BatchTranslateResponse,
+        tags=["translation"],
+    )
+    def translate_batch(payload: BatchTranslateRequest, request: Request) -> dict[str, Any]:
+        """Translate several independent texts, in order, one engine job at a time.
+
+        Each text is passed through the full pipeline independently (no shared
+        context between items).  Hidden/Markdown structure is preserved within
+        an item, just like ``/translate``.
+        """
+        svc = _get_service(request.app)
+        _require_engine(svc)
+        _require_batch_items(payload)
+        style, options, glossary = _translation_arguments(svc, payload)
+        started = time.perf_counter()
+        results: list[dict[str, Any]] = []
+        with request.app.state.translation_gate:
+            for text in payload.texts:
+                result = _call_supported(
+                    svc.translate,
+                    text,
+                    style=style,
+                    options=options,
+                    save_history=payload.save_history,
+                    use_cache=payload.use_cache,
+                    glossary=glossary,
+                )
+                results.append(_plain(result))
+        actual_style = payload.style
+        if actual_style is None and results:
+            actual_style = str(results[0].get("style") or "natural")
+        return {
+            "results": results,
+            "count": len(results),
+            "source_language": "en",
+            "target_language": "fa",
+            "style": actual_style or "natural",
+            "duration_ms": round((time.perf_counter() - started) * 1000, 2),
+        }
 
     @app.post("/analyze-style", tags=["language"])
     def analyze_style(payload: AnalyzeStyleRequest, request: Request) -> dict[str, Any]:
@@ -597,4 +804,11 @@ def main(argv: list[str] | None = None) -> int:
 app = create_app()
 
 
-__all__ = ["create_app", "main", "app", "API_HOST", "DEFAULT_PORT"]
+__all__ = [
+    "create_app",
+    "main",
+    "app",
+    "API_HOST",
+    "DEFAULT_PORT",
+    "MAX_CONCURRENT_TRANSLATIONS",
+]

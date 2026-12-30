@@ -1,7 +1,11 @@
 from __future__ import annotations
 
 import json
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -50,7 +54,17 @@ class FakeService:
         self.raise_unavailable = False
         self.calls: list[dict] = []
 
-    def translate(self, text, *, style=None, options=None, progress=None, save_history=True, use_cache=True):
+    def translate(
+        self,
+        text,
+        *,
+        style=None,
+        options=None,
+        progress=None,
+        save_history=True,
+        use_cache=True,
+        glossary=None,
+    ):
         self.calls.append(
             {
                 "text": text,
@@ -58,6 +72,7 @@ class FakeService:
                 "options": options,
                 "save_history": save_history,
                 "use_cache": use_cache,
+                "glossary": glossary,
             }
         )
         if not str(text).strip():
@@ -549,6 +564,7 @@ def test_docs_openapi_and_no_wildcard_cors(tmp_path):
         "/health",
         "/status",
         "/translate",
+        "/translate/batch",
         "/analyze-style",
         "/rewrite",
         "/check-quality",
@@ -607,3 +623,235 @@ def test_create_app_is_lazy_and_accepts_paths(tmp_path):
 def test_module_level_app_is_configured():
     assert module_app.title == "Fex Translator API"
     assert module_app.version == APP_VERSION
+
+
+# --------------------------------------------------------- batch / limits
+
+
+class _SlowService(FakeService):
+    """FakeService that records how many translate calls overlap."""
+
+    def __init__(self, root: Path) -> None:
+        super().__init__(root)
+        self._state_lock = threading.Lock()
+        self.active = 0
+        self.max_active = 0
+
+    def translate(self, text, **kwargs):
+        with self._state_lock:
+            self.active += 1
+            self.max_active = max(self.max_active, self.active)
+        try:
+            time.sleep(0.25)
+            return super().translate(text, **kwargs)
+        finally:
+            with self._state_lock:
+                self.active -= 1
+
+
+def test_translate_batch_success_order_and_style(api):
+    client, service = api
+    response = client.post(
+        "/translate/batch",
+        json={
+            "texts": ["Batch one", "Batch two", "Batch three"],
+            "style": "conversational",
+            "source_language": "en",
+            "target_language": "fa",
+            "save_history": False,
+            "use_cache": False,
+        },
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["count"] == 3
+    assert payload["style"] == "conversational"
+    assert payload["source_language"] == "en"
+    assert payload["target_language"] == "fa"
+    assert [item["source"] for item in payload["results"]] == [
+        "Batch one",
+        "Batch two",
+        "Batch three",
+    ]
+    assert [item["translation"] for item in payload["results"]] == [
+        "ترجمه: Batch one",
+        "ترجمه: Batch two",
+        "ترجمه: Batch three",
+    ]
+    assert len(service.calls) == 3
+    assert [call["text"] for call in service.calls] == ["Batch one", "Batch two", "Batch three"]
+    assert all(call["style"] == "conversational" for call in service.calls)
+    assert all(call["save_history"] is False for call in service.calls)
+    assert service.history.count() == 0
+    assert payload["duration_ms"] >= 0
+
+
+def test_translate_batch_validation_limits(api):
+    client, _service = api
+    assert client.post("/translate/batch", json={"texts": []}).status_code == 422
+    assert client.post("/translate/batch", json={"texts": ["ok"] * 21}).status_code == 422
+    assert client.post("/translate/batch", json={"texts": ["x" * 20_001]}).status_code == 422
+    # 3 x 20,000 = 60,000 > total 50,000 cap even though each item is valid.
+    response = client.post("/translate/batch", json={"texts": ["x" * 20_000] * 3})
+    assert response.status_code == 422
+    # A raw oversized body is rejected by the request-size middleware.
+    response = client.post("/translate", json={"text": "x" * 300_000})
+    assert response.status_code == 413
+    assert response.json()["error"]["type"] == "request_too_large"
+
+
+def test_translate_language_style_and_option_validation(api):
+    client, _service = api
+    # Unsupported pairs are rejected explicitly; no engine substitution occurs.
+    response = client.post(
+        "/translate",
+        json={"text": "Hello", "source_language": "fa", "target_language": "fa"},
+    )
+    assert response.status_code == 422
+    assert "Unsupported language pair" in response.json()["detail"]
+    assert "no other engine was substituted" in response.json()["detail"].lower()
+    assert (
+        client.post(
+            "/translate",
+            json={"text": "Hello", "source_language": "en", "target_language": "en"},
+        ).status_code
+        == 422
+    )
+    assert client.post("/translate", json={"text": "Hello", "source_language": "de"}).status_code == 422
+    assert client.post("/translate", json={"text": "Hello", "style": "not-a-style"}).status_code == 422
+    response = client.post(
+        "/translate",
+        json={"text": "Hello", "options": {"style": "not-a-style"}},
+    )
+    assert response.status_code == 422
+    assert "Invalid options.style" in response.json()["detail"]
+    response = client.post(
+        "/translate",
+        json={"text": "Hello", "options": {"unknown_option": 1}},
+    )
+    assert response.status_code == 422
+    assert "Unknown translation option" in response.json()["detail"]
+
+
+def test_translate_glossary_context_and_explicit_engine(api):
+    client, service = api
+    response = client.post(
+        "/translate",
+        json={
+            "text": "The Quest begins.",
+            "save_history": False,
+            "glossary": [
+                {
+                    "source": "Quest",
+                    "target": "مأموریت",
+                    "category": "game",
+                    "notes": "per-request override",
+                }
+            ],
+            "context": False,
+            "options": {"batch_size": 8},
+        },
+    )
+    assert response.status_code == 200
+    call = service.calls[-1]
+    assert call["options"] == {"batch_size": 8, "context": False}
+    assert call["glossary"] is not None
+    assert len(call["glossary"]) == 1
+    assert call["glossary"][0].source == "Quest"
+    assert call["glossary"][0].target == "مأموریت"
+    assert call["glossary"][0].category == "game"
+    # An explicit empty list means "no glossary for this request".
+    response = client.post(
+        "/translate",
+        json={"text": "Hello", "save_history": False, "glossary": []},
+    )
+    assert response.status_code == 200
+    assert service.calls[-1]["glossary"] == []
+    # Explicit unavailable engine: 503, never silently served by another engine.
+    service.engine_manager = SimpleNamespace(available_engines=lambda: ["localtranslate"])
+    response = client.post(
+        "/translate",
+        json={"text": "Hello", "engine": "argos", "save_history": False},
+    )
+    assert response.status_code == 503
+    assert "No fallback engine was used" in response.json()["detail"]
+    # Explicit available engine still works.
+    response = client.post(
+        "/translate",
+        json={"text": "Hello", "engine": "localtranslate", "save_history": False},
+    )
+    assert response.status_code == 200
+    assert response.json()["engine"] == "localtranslate"
+
+
+def test_batch_requests_are_serialized_by_the_translation_gate(tmp_path):
+    service = _SlowService(tmp_path)
+    app = create_app(service=service)
+    try:
+        with TestClient(app) as client:
+            def call(text: str):
+                return client.post("/translate", json={"text": text, "save_history": False})
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                futures = [pool.submit(call, "First"), pool.submit(call, "Second")]
+                responses = [future.result(timeout=10) for future in futures]
+            assert [response.status_code for response in responses] == [200, 200]
+            assert service.max_active == 1, "the API gate allowed overlapping engine jobs"
+            assert len(service.calls) == 2
+    finally:
+        service.shutdown()
+
+
+@pytest.mark.integration
+def test_real_engine_batch_through_api(tmp_path):
+    """End-to-end: FastAPI -> FexService -> pipeline -> LocalTranslate."""
+    from fex.app.service import FexService
+    from fex.engines.manager import EngineManager
+
+    manager = EngineManager()
+    try:
+        manager.resolve_name("auto")
+    except Exception as exc:  # pragma: no cover - machine without the engine
+        pytest.skip(f"LocalTranslate unavailable: {exc}")
+    service = FexService(paths=AppPaths.for_root(tmp_path / "live-profile"), engine_manager=manager)
+    app = create_app(service=service)
+    try:
+        with TestClient(app) as client:
+            response = client.post(
+                "/translate/batch",
+                json={
+                    "texts": ["Hello, how are you?", "The guards are coming!"],
+                    "style": "natural",
+                    "save_history": False,
+                    "use_cache": False,
+                },
+            )
+            assert response.status_code == 200, response.text
+            payload = response.json()
+            assert payload["count"] == 2
+            assert payload["style"] == "natural"
+            assert all(item["engine"] == "localtranslate" for item in payload["results"])
+            assert all(
+                any("؀" <= ch <= "ۿ" for ch in item["translation"])
+                for item in payload["results"]
+            )
+            assert "نمی" in payload["results"][1]["translation"] or "نگهبان" in payload["results"][1]["translation"]
+
+            # A per-request glossary override reaches the real pipeline.
+            response = client.post(
+                "/translate",
+                json={
+                    "text": "The Quest begins in Eldoria.",
+                    "save_history": False,
+                    "use_cache": False,
+                    "glossary": [
+                        {"source": "Quest", "target": "مأموریت"},
+                        {"source": "Eldoria", "target": "الدوریا"},
+                    ],
+                },
+            )
+            assert response.status_code == 200, response.text
+            translation = response.json()["translation"]
+            assert "مأموریت" in translation and "الدوریا" in translation
+    finally:
+        service.shutdown()

@@ -1,6 +1,6 @@
 # Fex Translator — Security & Privacy
 
-_Last reviewed: 2026-12-24 (Agent 6 — Telegram, Security & QA)_
+_Last reviewed: 2026-12-24_
 
 This document is the threat model, operational security guide and incident
 response runbook for Fex Translator. It covers the desktop application, the
@@ -95,8 +95,8 @@ Trust boundaries:
 
 Current identifiers (preserved, not secret):
 
-- Owner private chat: `0`
-- Project group (not used by the agent-report path): `0`
+- Owner private chat and project group IDs are configured locally (not published).
+  Set them in the local bridge config or the settings database; the public defaults are `0`.
 - SOCKS5 endpoint: `socks5h://127.0.0.1:10808`
 
 ## 5. SOCKS5 guarantee (no direct fallback)
@@ -261,14 +261,17 @@ messages; one user-initiated test is enough.
   not store them in `data/bridge/config.json`; `status()` masks userinfo, but
   configuration files should still avoid credentials.
 
-## 9. Reminder: current token
+## 9. Reminder: rotate development/dev bot tokens
 
-The bot token currently installed on this machine
-(`~/.config/fex-translator/telegram_token`) should be **revoked with BotFather
-and replaced** if this checkout, the owner chat or any backup was ever shared.
-Revocation is the only remedy that invalidates a leaked token; deleting files or
-stopping the daemon does not. Continuous reporting is optional — if it is no
-longer wanted, revoke the token and leave the reporter stopped.
+Any bot token used while developing or sharing this checkout
+(`~/.config/fex-translator/telegram_token`, `0600`) should be **revoked with
+BotFather and replaced** if the checkout, the owner chat or any backup was ever
+shared. Revocation is the only remedy that invalidates a leaked token; deleting
+files or stopping the daemon does not. Continuous reporting is optional — if it
+is no longer wanted, revoke the token and leave the reporter stopped.
+
+An internal token is never required to run Fex Translator; the repository and
+its tests use synthetic token-shaped placeholders only.
 
 ## 10. Out of scope / residual risk
 

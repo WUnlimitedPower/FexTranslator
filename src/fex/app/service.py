@@ -336,12 +336,19 @@ class FexService:
         progress: ProgressCallback | None = None,
         save_history: bool = True,
         use_cache: bool = True,
+        glossary: Sequence[GlossaryEntry] | None = None,
     ) -> TranslationResult:
+        """Translate *text* through the full pipeline.
+
+        ``glossary`` overrides the saved glossary for this call only (used by
+        the local API's per-request glossary option).  Passing ``None`` keeps
+        the existing behaviour of loading the saved glossary.
+        """
         opts = self._build_options(style, options)
         if not use_cache:
             opts = replace(opts, cache=False)
-        glossary = self._glossary_entries(opts)
-        result = self.pipeline.translate(text, opts, progress=progress, glossary=glossary)
+        glossary_entries = list(glossary) if glossary is not None else self._glossary_entries(opts)
+        result = self.pipeline.translate(text, opts, progress=progress, glossary=glossary_entries)
         # Persist history (respecting retention) and stats.  Failures here must
         # not destroy a completed translation.
         retention = int(_get_setting(self.settings, "history.retention", 10) or 0)

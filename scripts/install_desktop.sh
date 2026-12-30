@@ -58,6 +58,20 @@ if [ -n "$SVG_SRC" ]; then cp -f "$SVG_SRC" "$ICONS/scalable/apps/fex-translator
 TMP="$(mktemp)"
 sed "s|@EXEC@|$EXEC|g" "$ROOT/packaging/fex-translator.desktop.in" > "$TMP"
 install -m 644 "$TMP" "$APPS/fex-translator.desktop"
+DESKTOP_DIR="${XDG_DESKTOP_DIR:-}"
+if [ -z "$DESKTOP_DIR" ]; then DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || true)"; fi
+if [ -z "$DESKTOP_DIR" ]; then DESKTOP_DIR="$HOME/Desktop"; fi
+if [ -d "$DESKTOP_DIR" ]; then
+    DESKTOP_FILE="$DESKTOP_DIR/Fex Translator.desktop"
+    sed "s|@EXEC@|$EXEC|g" "$ROOT/packaging/fex-translator.desktop.in" > "$DESKTOP_FILE"
+    # A desktop shortcut needs an absolute icon path (unlike the themed menu entry).
+    sed -i "s|^Icon=.*|Icon=$ICONS/256x256/apps/fex-translator.png|" "$DESKTOP_FILE"
+    chmod 755 "$DESKTOP_FILE"
+    if command -v gio >/dev/null 2>&1; then
+        gio set "$DESKTOP_FILE" metadata::trusted true >/dev/null 2>&1 || true
+    fi
+    echo "✓ Installed desktop shortcut: $DESKTOP_FILE"
+fi
 rm -f "$TMP"
 if command -v update-desktop-database >/dev/null 2>&1; then
     update-desktop-database "$APPS" >/dev/null 2>&1 || true

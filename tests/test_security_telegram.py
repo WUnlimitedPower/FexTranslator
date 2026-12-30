@@ -202,8 +202,8 @@ def test_reporter_sends_only_report_rows_and_logs_only_metadata(
     cfg = SimpleNamespace(
         configured=True,
         token=make_token("Z"),
-        owner_id=0,
-        group_id=0,
+        owner_id=1111111111,
+        group_id=-1001111111111,
         proxy="socks5h://127.0.0.1:10808",
         owner_config_path=None,
     )

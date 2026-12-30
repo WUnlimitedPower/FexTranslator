@@ -3,7 +3,7 @@
 All notable changes to Fex Translator are documented here. The project follows
 [Semantic Versioning](https://semver.org/).
 
-## [1.0.0] — 2026-12-24
+## [1.0.0] — 2026-12-31
 
 First complete offline English→Persian release for Linux Mint XFCE.
 
@@ -47,6 +47,14 @@ First complete offline English→Persian release for Linux Mint XFCE.
   command/file reporting is retired.
 - Linux run scripts, desktop launcher, icon, PyInstaller bundle build and
   install helpers.
+- Local API batch translation (`POST /translate/batch`), per-request glossary
+  overrides, source/target language validation, explicit-engine no-fallback
+  checks, request/batch limits (20 items / 50,000 chars / 256 KiB body), 413
+  envelope, and a serialized translation gate.
+- Official F-Orbit application icon generated at 16–512 px plus SVG wrappers;
+  desktop installer now installs all sizes and a trusted desktop shortcut.
+- Installation, development, architecture and API documentation; generated
+  OpenAPI document checked against the app; real captured API examples.
 - Automated unit/integration/offline tests, real engine benchmarks and
   documentation.
 
@@ -57,7 +65,12 @@ First complete offline English→Persian release for Linux Mint XFCE.
   refused.
 - No translation documents or glossary contents are sent to Telegram.
 - Logs never contain translation content or tokens.
-- Loopback-only API by default.
+- Loopback-only API by default, no CORS middleware, credential-like keys
+  stripped from status/settings/metrics.
+- No personal Telegram IDs or paths in code, docs or published history; owner
+  and group IDs are local configuration with public defaults of `0`.
+- `.env.example` placeholders; `.gitignore` covers env, databases, tokens,
+  model weights, runtime/backup/build outputs.
 
 ### Known limitations
 

@@ -83,6 +83,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     },
     "telegram": {
         "enabled": False,
+        # Configure real IDs locally; never commit personal Telegram IDs.
         "owner_id": 0,
         "group_id": 0,
         "notify_milestones": True,

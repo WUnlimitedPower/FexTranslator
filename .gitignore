@@ -15,11 +15,21 @@ htmlcov/
 data/
 secrets/
 *.token
+token.txt
 telegram_token
 .env
 .env.*
+!.env.example
 *.pem
 *.key
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.bundle
+backups/
+.git-backup/
 
 # Model weights are never stored in Git
 models/*
@@ -40,6 +50,7 @@ build/
 *.log
 tmp/
 tests/.tmp/
+.runtime/
 .DS_Store
 
 # IDE

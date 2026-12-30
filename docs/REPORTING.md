@@ -6,7 +6,8 @@ send them explicitly. Nothing in the application observes terminal commands,
 tool calls or workspace changes to generate a report.
 
 > Status: active. Replaces the retired automatic command/file reporting.
-> Last verified: 2026-12-24, queue report #258 delivered as Telegram message 293 with the current SOCKS5 endpoint (127.0.0.1:10808).
+> Delivery depends on a reachable local SOCKS5 proxy (default
+> `127.0.0.1:10808`); when it is down, reports stay queued and are retried.
 
 ## 1. What changed
 
@@ -24,7 +25,7 @@ Kept unchanged:
 
 - Bot configuration and token handling (`~/.config/fex-translator/telegram_token`,
   mode `0600`; never printed).
-- Owner ID `0` and group ID `0`.
+- Owner ID and group ID are configured locally in the bridge config/settings; they are not published. The public defaults are `0`.
 - SOCKS5-only routing (`socks5h://127.0.0.1:10808`) through PySocks; no direct
   fallback.
 - PBridge transport (`tgbridge/`, compatibility symlink `PBridge/`) and its
