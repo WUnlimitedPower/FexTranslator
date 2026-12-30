@@ -29,7 +29,7 @@ else
 fi
 APPS="$HOME/.local/share/applications"
 ICONS="$HOME/.local/share/icons/hicolor"
-mkdir -p "$APPS" "$ICONS/256x256/apps" "$ICONS/scalable/apps"
+mkdir -p "$APPS" "$ICONS/scalable/apps"
 ICON_SRC=""
 for candidate in "$ROOT/resources/icons/fex-256.png" "$ROOT/packaging/icons/fex-256.png"; do
     if [ -f "$candidate" ]; then ICON_SRC="$candidate"; break; fi
@@ -38,7 +38,18 @@ if [ -z "$ICON_SRC" ]; then
     echo "No icon found (resources/icons/fex-256.png or packaging/icons/fex-256.png)" >&2
     exit 1
 fi
-cp -f "$ICON_SRC" "$ICONS/256x256/apps/fex-translator.png"
+# Install every generated size so launchers, taskbar/panel and tab switchers
+# can pick the crisp native PNG instead of downscaling a single bitmap.
+for size in 16 24 32 48 64 128 256 512; do
+    src=""
+    for candidate in "$ROOT/resources/icons/fex-${size}.png" "$ROOT/packaging/icons/fex-${size}.png"; do
+        if [ -f "$candidate" ]; then src="$candidate"; break; fi
+    done
+    if [ -n "$src" ]; then
+        mkdir -p "$ICONS/${size}x${size}/apps"
+        cp -f "$src" "$ICONS/${size}x${size}/apps/fex-translator.png"
+    fi
+done
 SVG_SRC=""
 for candidate in "$ROOT/resources/icons/fex.svg" "$ROOT/packaging/fex-icon.svg"; do
     if [ -f "$candidate" ]; then SVG_SRC="$candidate"; break; fi
@@ -56,5 +67,5 @@ if command -v gtk-update-icon-cache >/dev/null 2>&1; then
 fi
 echo "✓ Installed desktop launcher: $APPS/fex-translator.desktop"
 echo "  Exec: $EXEC"
-echo "  Icon: $ICONS/256x256/apps/fex-translator.png"
+echo "  Icons: $ICONS/{16..512}x{16..512}/apps/fex-translator.png (+ scalable)"
 echo "  If the menu entry does not appear immediately, log out/in or run: xfce4-panel --restart"

@@ -144,3 +144,21 @@ def test_real_service_translation_through_gui(qapp, tmp_path):
         window.close()
         qapp.processEvents()
         service.shutdown()
+
+
+def test_window_and_brand_use_the_official_icon(qapp, demo_window, tmp_path):
+    from PySide6.QtGui import QImage
+
+    from fex.gui import icons
+
+    window, _service = demo_window
+    expected_path = Path(__file__).resolve().parent.parent / "resources" / "icons" / "fex-256.png"
+    expected = QImage(str(expected_path)).convertToFormat(QImage.Format.Format_ARGB32)
+    sizes = {(size.width(), size.height()) for size in window.windowIcon().availableSizes()}
+    assert {(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256), (512, 512)} <= sizes
+    rendered = window.windowIcon().pixmap(256, 256).toImage().convertToFormat(QImage.Format.Format_ARGB32)
+    assert rendered == expected
+    brand = icons.brand_pixmap(256).toImage().convertToFormat(QImage.Format.Format_ARGB32)
+    assert brand == expected
+    assert not window.sidebar.brand._pixmap.isNull()
+    assert not window.pages["about"].hero._pixmap.isNull()

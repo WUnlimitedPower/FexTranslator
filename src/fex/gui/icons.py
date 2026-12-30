@@ -672,7 +672,17 @@ def app_icon() -> QIcon:
         from fex.core.paths import resource_dir
 
         directory = resource_dir() / "icons"
-        for name in ("fex-32.png", "fex-64.png", "fex-128.png", "fex-256.png", "fex-512.png", "fex.png"):
+        for name in (
+            "fex-16.png",
+            "fex-24.png",
+            "fex-32.png",
+            "fex-48.png",
+            "fex-64.png",
+            "fex-128.png",
+            "fex-256.png",
+            "fex-512.png",
+            "fex.png",
+        ):
             path = directory / name
             if path.is_file():
                 result.addFile(str(path))
